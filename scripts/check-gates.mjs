@@ -15,6 +15,7 @@
  *  4. dist/specs carries at least `minSpecPages` pages — an empty or
  *     gutted specs section (failed vendor pull) must fail loudly, not
  *     pass vacuously.
+ *  5. dist/news-data/newsml.xml exists (NewsML-G2 spoke feed emitted).
  */
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -42,6 +43,7 @@ function walkFiles(root) {
  *   oiml: string[],
  *   language: string[],
  *   incompleteSpecs: string[],
+ *   missingNewsml: string[],
  * }} violating files per gate; empty arrays = clean
  */
 export function collectGateViolations(distDir, { minSpecPages = DEFAULT_MIN_SPEC_PAGES } = {}) {
@@ -71,7 +73,9 @@ export function collectGateViolations(distDir, { minSpecPages = DEFAULT_MIN_SPEC
       `${specsDir} — only ${specPages} spec pages (expected >= ${minSpecPages}; did the vendor pull fail?)`,
     );
   }
-  return { oiml, language, incompleteSpecs };
+  const newsmlFeed = join(distDir, 'news-data', 'newsml.xml');
+  const missingNewsml = existsSync(newsmlFeed) ? [] : [newsmlFeed];
+  return { oiml, language, incompleteSpecs, missingNewsml };
 }
 
 // CLI: only when executed directly (node scripts/check-gates.mjs dist).
@@ -82,7 +86,7 @@ if (isEntry) {
     console.error('usage: node scripts/check-gates.mjs <dist-dir>');
     process.exit(2);
   }
-  const { oiml, language, incompleteSpecs } = collectGateViolations(distDir);
+  const { oiml, language, incompleteSpecs, missingNewsml } = collectGateViolations(distDir);
   if (oiml.length) {
     console.error('ERROR: OIML references found in built site');
     for (const f of oiml) console.error(`  ${f}`);
@@ -95,7 +99,11 @@ if (isEntry) {
     console.error('ERROR: incomplete spec pages (missing content, or too few pages)');
     for (const f of incompleteSpecs) console.error(`  ${f}`);
   }
-  const total = oiml.length + language.length + incompleteSpecs.length;
+  if (missingNewsml.length) {
+    console.error('ERROR: NewsML-G2 feed missing (expected news-data/newsml.xml)');
+    for (const f of missingNewsml) console.error(`  ${f}`);
+  }
+  const total = oiml.length + language.length + incompleteSpecs.length + missingNewsml.length;
   if (total === 0) {
     console.log(`[check-gates] clean: ${distDir}`);
   }
