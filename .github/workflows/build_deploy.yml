@@ -52,7 +52,7 @@ jobs:
         env:
           CI: true
 
-      - name: Quality gates (OIML, forbidden language, spec completeness)
+      - name: Quality gates (OIML, forbidden language, spec completeness, NewsML-G2 feed)
         run: npm run check:gates
 
       - name: Upload artifact

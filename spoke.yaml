@@ -1,0 +1,5 @@
+id: confium
+name: Confium
+base: https://www.confium.org
+contentDir: src/content/blog
+outDir: dist/news-data

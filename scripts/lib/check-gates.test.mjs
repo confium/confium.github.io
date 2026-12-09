@@ -7,8 +7,9 @@ import { collectGateViolations } from '../check-gates.mjs';
 let dir;
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), 'gates-'));
-  // Baseline: one healthy spec page so the specs walk always has data.
+  // Baseline: one healthy spec page and NewsML-G2 feed so gates have valid defaults.
   write(join('specs', '22-full', 'index.html'), '<h1>t</h1><h2>a</h2><h2>b</h2>');
+  write(join('news-data', 'newsml.xml'), '<newsMessage />');
 });
 afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
@@ -51,5 +52,17 @@ describe('collectGateViolations', () => {
     const v = collectGateViolations(dir); // default floor: 30
     const floor = v.incompleteSpecs.filter((e) => e.includes('vendor pull'));
     expect(floor).toHaveLength(1);
+  });
+
+  it('fails when dist/news-data/newsml.xml is missing', () => {
+    const emptyDist = mkdtempSync(join(tmpdir(), 'gates-no-newsml-'));
+    try {
+      mkdirSync(join(emptyDist, 'specs'), { recursive: true });
+      const v = collectGateViolations(emptyDist, { minSpecPages: 0 });
+      expect(v.missingNewsml).toHaveLength(1);
+      expect(v.missingNewsml[0]).toContain(join('news-data', 'newsml.xml'));
+    } finally {
+      rmSync(emptyDist, { recursive: true, force: true });
+    }
   });
 });
