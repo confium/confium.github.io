@@ -21,13 +21,57 @@
     </nav>
 
     <section v-if="!wasmReady" class="loading">
-      <p>Loading Confium WASM (one-time download, ~460 KB)…</p>
+      <p>Loading Confium WASM (one-time download)…</p>
       <progress />
     </section>
 
     <section v-else-if="wasmError" class="error">
-      <p>⚠️ Failed to load Confium WASM. Check your network connection.</p>
+      <p>Failed to load Confium WASM. Check your network connection.</p>
       <p class="hint">{{ wasmError }}</p>
+    </section>
+
+    <!-- Live conformance corpus verifier -->
+    <section v-show="activeTab === 'verify' && wasmReady" class="demo">
+      <h2>In-browser conformance verifier <span class="badge" v-if="wasmVersion">v{{ wasmVersion }}</span></h2>
+      <p class="explainer">
+        Verify fixtures from the shared Confium conformance corpus (CMP20 ECDSA P-256/384/521 and
+        Threshold ML-DSA-44/65/87) directly inside your browser using the published
+        <code>@confium/confium-wasm</code> package.
+      </p>
+
+      <div class="controls">
+        <label>
+          Conformance fixture
+          <select v-model="corpus.selected" @change="loadSelectedFixture">
+            <option v-for="file in corpus.fixtures" :key="file" :value="file">{{ file }}</option>
+          </select>
+        </label>
+        <button @click="runCorpusVerify" :disabled="corpus.running || !corpus.rawJson.trim()">
+          {{ corpus.running ? 'Verifying…' : 'Verify in Browser' }}
+        </button>
+      </div>
+
+      <label class="json-input">
+        <span>Fixture JSON (editable — paste a conformance fixture or tamper a byte to test rejection)</span>
+        <textarea v-model="corpus.rawJson" rows="7" spellcheck="false" />
+      </label>
+
+      <div v-if="corpus.error" class="error">
+        <p>{{ corpus.error }}</p>
+      </div>
+
+      <div v-if="corpus.report" class="result">
+        <h3>
+          {{ corpus.report.scheme }} — {{ corpus.report.matched }}/{{ corpus.report.total }} verdicts matched
+          ({{ corpus.report.allMatched ? 'PASS' : 'MISMATCH' }})
+        </h3>
+        <ul class="verdict-list">
+          <li v-for="row in corpus.report.results" :key="row.name" :class="row.matched ? 'ok' : 'bad'">
+            <code>{{ row.name }}</code>
+            <span>expected {{ row.expected ? 'valid' : 'reject' }}, got {{ row.actual ? 'valid' : 'reject' }}</span>
+          </li>
+        </ul>
+      </div>
     </section>
 
     <!-- Threshold demo -->
@@ -160,18 +204,34 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue';
+import {
+  bytesToHex,
+  replayConformanceFixture,
+  type FixtureReplayReport,
+} from '../../lib/conformance-verify';
 
 const tabs = [
-  { id: 'threshold', label: 'Threshold Sign' },
+  { id: 'verify', label: 'Verify Corpus' },
   { id: 'transparency', label: 'Transparency Log' },
+  { id: 'threshold', label: 'Threshold Sign' },
   { id: 'composite', label: 'Composite Sig' },
   { id: 'dp', label: 'Differential Privacy' },
 ];
-const activeTab = ref('threshold');
+const activeTab = ref('verify');
 
 const wasmReady = ref(false);
+const wasmVersion = ref('');
 const wasmError = ref<string | null>(null);
 let wasmModule: any = null;
+
+const corpus = reactive({
+  fixtures: [] as string[],
+  selected: '',
+  rawJson: '',
+  running: false,
+  error: '' as string,
+  report: null as FixtureReplayReport | null,
+});
 
 const threshold = reactive({
   message: 'hello, threshold world',
@@ -202,12 +262,64 @@ onMounted(async () => {
   try {
     // Dynamic import so the playground page doesn't ship WASM to other pages.
     wasmModule = await import('@confium/confium-wasm');
-    await wasmModule.default();
+    if (typeof wasmModule.default === 'function') {
+      await wasmModule.default();
+    }
+    if (typeof wasmModule.version === 'function') {
+      wasmVersion.value = wasmModule.version();
+    }
     wasmReady.value = true;
+    await loadFixtureIndex();
   } catch (e: any) {
     wasmError.value = e?.message ?? String(e);
   }
 });
+
+async function loadFixtureIndex() {
+  try {
+    const res = await fetch('/conformance/index.json');
+    if (!res.ok) return;
+    const idx = await res.json();
+    if (Array.isArray(idx.fixtures) && idx.fixtures.length > 0) {
+      corpus.fixtures = idx.fixtures;
+      corpus.selected = idx.fixtures[0];
+      await loadSelectedFixture();
+    }
+  } catch {
+    // Offline or no pre-fetched corpus index; user can still paste JSON.
+  }
+}
+
+async function loadSelectedFixture() {
+  if (!corpus.selected) return;
+  corpus.error = '';
+  corpus.report = null;
+  try {
+    const res = await fetch(`/conformance/${corpus.selected}`);
+    if (!res.ok) {
+      corpus.error = `Could not load fixture ${corpus.selected}`;
+      return;
+    }
+    corpus.rawJson = await res.text();
+  } catch (e: any) {
+    corpus.error = e?.message ?? String(e);
+  }
+}
+
+function runCorpusVerify() {
+  if (!wasmModule) return;
+  corpus.running = true;
+  corpus.error = '';
+  corpus.report = null;
+  try {
+    const parsed = JSON.parse(corpus.rawJson);
+    corpus.report = replayConformanceFixture(parsed, wasmModule);
+  } catch (e: any) {
+    corpus.error = e?.message ?? String(e);
+  } finally {
+    corpus.running = false;
+  }
+}
 
 async function runThresholdSign() {
   if (!wasmModule) return;
@@ -263,27 +375,29 @@ function clearLog() {
 async function proveInclusion(seq: number) {
   if (!wasmModule) return;
   try {
-    const entry = transparency.entries[seq];
-    // Hash the entry to simulate the artifact hash.
     const enc = new TextEncoder();
-    const digest = await crypto.subtle.digest('SHA-256', enc.encode(entry));
-    const leafHash = Array.from(new Uint8Array(digest))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
+    const tree = new wasmModule.MerkleTree();
+    let leafHashHex = '';
+    for (let i = 0; i < transparency.entries.length; i += 1) {
+      const digest: Uint8Array = wasmModule.compute_artifact_hash(enc.encode(transparency.entries[i]));
+      if (i === seq) leafHashHex = bytesToHex(digest);
+      tree.append(digest);
+    }
+    const root: Uint8Array = tree.root();
+    const proof = tree.inclusion_proof(BigInt(seq));
+    const verified: boolean = proof.verify(root);
+    proof.free?.();
+    tree.free?.();
 
     transparency.proofResult = JSON.stringify(
       {
         sequence: seq,
-        entry,
-        leafHash: 'sha256:' + leafHash,
+        entry: transparency.entries[seq],
+        artifactHash: 'sha256:' + leafHashHex,
         treeSize: transparency.entries.length,
-        steps: transparency.entries.map((_, i) => ({
-          position: i < seq ? 'left' : 'right',
-          hash: 'sha256:' + Array.from(crypto.getRandomValues(new Uint8Array(32)))
-            .map((b) => b.toString(16).padStart(2, '0'))
-            .join(''),
-        })),
-        note: 'Browser demo. Real verification uses MerkleTree.verify_inclusion with a trusted head.',
+        merkleRoot: 'sha256:' + bytesToHex(root),
+        verified,
+        engine: `@confium/confium-wasm@${wasmVersion.value || 'wasm'}`,
       },
       null,
       2,
@@ -522,6 +636,73 @@ button.mini:hover {
 
 .entries li {
   padding: 0.25rem 0;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-radius: 9999px;
+  vertical-align: middle;
+}
+
+.json-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+
+.json-input textarea {
+  font-family: ui-monospace, 'SF Mono', monospace;
+  font-size: 0.8125rem;
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+  background: white;
+  resize: vertical;
+}
+
+.controls select {
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+  font: inherit;
+  background: white;
+}
+
+.verdict-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.verdict-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8125rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.verdict-list li.ok {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.verdict-list li.bad {
+  background: #fef2f2;
+  color: #991b1b;
 }
 
 .delta.pos {
