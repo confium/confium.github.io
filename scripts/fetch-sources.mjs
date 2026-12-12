@@ -38,6 +38,8 @@ const VENDOR = join(ROOT, 'vendor');
 
 const SPECS_REPO = 'https://github.com/confium/specs.git';
 const SPECS_REF = process.env.CONFIUM_SPECS_REF || 'main';
+const CONFORMANCE_REPO = 'https://github.com/confium/confium.git';
+const CONFORMANCE_REF = process.env.CONFIUM_CONFORMANCE_REF || 'main';
 
 const REFRESH = process.env.CONFIUM_REFRESH_SOURCES === '1';
 
@@ -277,13 +279,33 @@ function normalizeRepoUrl(repo) {
   return `https://github.com/${cleaned}${cleaned.endsWith('.git') ? '' : '.git'}`;
 }
 
+function fetchConformanceCorpus() {
+  const target = join(VENDOR, 'conformance');
+  sparseClone(CONFORMANCE_REPO, CONFORMANCE_REF, target, ['crates/confium-conformance/fixtures/']);
+  const src = join(target, 'crates/confium-conformance/fixtures');
+  if (!existsSync(src)) {
+    console.warn('[fetch-sources] WARNING: conformance fixtures missing');
+    return;
+  }
+  const dst = join(ROOT, 'public', 'conformance');
+  mkdirSync(dst, { recursive: true });
+  const fixtures = [];
+  for (const f of readdirSync(src).sort()) {
+    if (!f.endsWith('.json')) continue;
+    cpSync(join(src, f), join(dst, f));
+    fixtures.push(f);
+  }
+  writeFileSync(join(dst, 'index.json'), JSON.stringify({ fixtures }, null, 2) + '\n');
+  console.log(`[fetch-sources] copied ${fixtures.length} conformance fixtures to public/conformance`);
+}
+
 console.log('[fetch-sources] starting');
-// Optional scope arg ("software" or "specs") so CI can pull just the
-// corpus the golden converter tests need without cloning every
-// software-docs repo.
+// Optional scope arg ("software", "specs", or "conformance") so CI can pull
+// just the corpus a test suite needs.
 const scope = process.argv[2];
 if (!scope || scope === 'software') fetchSoftwareDocs();
 if (!scope || scope === 'specs') fetchSpecs();
+if (!scope || scope === 'conformance') fetchConformanceCorpus();
 console.log(
   `[fetch-sources] done — ${stats.vendors} docs vendors, ` +
   `${stats.rewritten} files rewritten, ${stats.sanitized} sanitized, ` +
