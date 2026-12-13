@@ -14,15 +14,33 @@ broader security model layers additional defenses against
 split-view attacks, share compromise over time, and policy
 violations.
 
-## Trust model
+## Trust model: control-grade vs computation-grade
 
-A Confium deployment with threshold T-of-N tolerates compromise of
-up to T−1 parties without losing the ability to produce valid
-signatures. Equally important: compromise of up to T−1 parties
-**does not** let the attacker produce valid signatures on their own.
+A Confium deployment with threshold `T`-of-`N` tolerates compromise of
+up to `T - 1` parties without losing the ability to operate or letting an
+attacker forge signatures or recover secrets alone.
 
-The trust assumption is that an attacker cannot compromise T or more
-parties simultaneously within a single signing session.
+Confium classifies every threshold scheme explicitly into two security
+grades (documented in each crate's `SECURITY.md`):
+
+- **Computation-grade (`T`-of-`N` computation)**: the private key is
+  never reconstructed anywhere during the ceremony. Classical schemes
+  (`CMP20` P-256/384/521, `FROST` Ed25519/Ed448, Shoup RSA, P-curve
+  ECDH) and the post-quantum MPC layers (`TALUS` one-round ML-DSA +
+  dealer-less Module-LWE DKG, `mpc_fo_decaps` + `mpc_spdz` active
+  `GF(2^64)` MACs + dealer-less ML-KEM DKG, `mpc_prf` PRAWNS/Aker
+  SLH-DSA, and `confium-tc-mayo`) operate directly on secret-shared
+  state.
+- **Control-grade (`T`-of-`N` control)**: `T - 1` shares reveal nothing
+  information-theoretically, but a hardened combiner transiently
+  reconstructs the seed in memory to execute the unmodified standard
+  primitive and immediately zeroizes (`confium-tc-ml-kem::dealer`,
+  `confium-tc-slh-dsa::dealer`, `X25519`/`X448` threshold ECDH).
+
+Research-grade post-quantum MPC layers state their exact caveats
+candidly: trusted offline Beaver/`daBit` preprocessing, semi-honest
+online execution where `mpc_spdz` MACs are not attached, and non-constant-time
+clarity implementations pending external cryptographic audit.
 
 ## Threats and defenses
 

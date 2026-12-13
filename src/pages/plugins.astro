@@ -7,10 +7,30 @@ import CopyButton from '../components/vue/CopyButton.vue';
 const plugins = [
   {
     name: 'botan',
-    version: '3.2.0',
-    description: 'Botan crypto provider plugin — FIPS-capable backend providing SHA-256, AES-GCM, Ed25519, ECDSA, and more.',
-    interfaces: ['hash', 'cipher', 'aead', 'signature', 'kem'],
-    algorithms: ['SHA-256', 'SHA-384', 'SHA-512', 'AES-256-GCM', 'ChaCha20-Poly1305', 'Ed25519', 'ECDSA-P256', 'ECDSA-P384'],
+    version: '3.14.x',
+    description: 'Botan 3.14 provider plugin implementing all eight core Confium FFI interfaces — hashes, RFC 8452 AES-GCM-SIV and ChaCha20-Poly1305 AEAD, OS/ChaCha20/HMAC-DRBG RNG, HKDF/PBKDF2/Argon2/Scrypt KDF, symmetric stream/block ciphers, FIPS 203 ML-KEM, classical + FIPS 204/205 signatures, and PKCS#8/SPKI key formatting.',
+    interfaces: ['hash', 'aead', 'rng', 'kdf', 'symmetric', 'kem', 'signature', 'keyfmt'],
+    algorithms: [
+      'SHA-256/512',
+      'SHA3-256/512',
+      'AES-128/256-GCM-SIV',
+      'AES-256-GCM',
+      'ChaCha20-Poly1305',
+      'ChaCha20DRBG',
+      'HMAC-DRBG',
+      'HKDF',
+      'Argon2id',
+      'Scrypt',
+      'AES-256-CTR/CBC',
+      'ML-KEM-512/768/1024',
+      'ML-DSA-44/65/87',
+      'SLH-DSA-SHAKE/SHA2',
+      'Ed25519',
+      'Ed448',
+      'ECDSA-P256/384/521',
+      'BrainpoolP512r1',
+      'RSA-2048/3072/4096',
+    ],
     publisher: 'Ribose Open',
     publisherKey: 'ribose',
     fipsCapable: true,
@@ -18,14 +38,15 @@ const plugins = [
   },
 ];
 
-const upcomingPlugins = [
-  { name: 'openssl', description: 'OpenSSL crypto provider plugin — wraps libcrypto for hash, cipher, AEAD, and signature operations.' },
-  { name: 'ring', description: 'Ring crypto provider — high-performance Rust crypto for hash, AEAD, and signature operations.' },
-  { name: 'frost-ed25519', description: 'FROST threshold signature protocol implementation for Ed25519.' },
-  { name: 'frost-p256', description: 'FROST threshold signature protocol implementation for P-256 / ECDSA.' },
-  { name: 'cmp20', description: 'CMP20 threshold ECDSA protocol implementation.' },
-  { name: 'ml-dsa-65', description: 'ML-DSA-65 (FIPS 204) post-quantum signature algorithm.' },
-  { name: 'sm2-sm3', description: 'Chinese national standard SM2/SM3 cryptographic algorithms.' },
+const builtinSchemes = [
+  { name: 'confium-tc-cmp20', description: 'CMP20 threshold ECDSA over NIST P-256, P-384, and P-521 with Paillier MtA and identifiable abort.' },
+  { name: 'confium-tc-frost-ed25519 / ed448', description: 'RFC 8032 two-round FROST threshold signing for Ed25519 and Ed448 with dealer sharing and DKG.' },
+  { name: 'confium-tc-ml-dsa', description: 'FIPS 204 threshold ML-DSA-44/65/87 with 5-round aggregation, TALUS one-round online signing, and dealer-less Module-LWE Feldman VSS DKG.' },
+  { name: 'confium-tc-ml-kem', description: 'FIPS 203 threshold ML-KEM-512/768/1024 with control-grade sharing, computation-grade MPC-over-FO decapsulation, SPDZ GF(2^64) active MACs, and dealer-less DKG.' },
+  { name: 'confium-tc-slh-dsa', description: 'FIPS 205 threshold SLH-DSA across all twelve parameter sets, joint-entropy DKG, and PRAWNS/Aker Boolean-MPC threshold-PRF signing.' },
+  { name: 'confium-tc-mayo', description: 'NIST Round 3 Threshold MAYO (GF(16) Beaver oblivious linear solve, cross-verified byte-for-byte against official C reference).' },
+  { name: 'confium-hybrid-kem', description: 'CFRG Concrete Hybrid KEM CG combiners (X-Wing / MLKEM768-X25519, MLKEM768-P256, MLKEM1024-P384, MLKEM1024-P521) wired into hybrid:// transport.' },
+  { name: 'confium-openssl-provider', description: 'OpenSSL 3.0 provider adapter routing standard libcrypto signing calls through a threshold quorum.' },
 ];
 ---
 
@@ -95,7 +116,7 @@ const upcomingPlugins = [
                 <p class="font-mono text-[0.7rem] uppercase tracking-wider text-faint mb-2">Install</p>
                 <div class="flex items-center gap-2 md:justify-end">
                   <code class="font-mono text-sm bg-surface-dim border border-line rounded-md px-3 py-1.5">
-                    &#123;p.installCommand&#125;
+                    {p.installCommand}
                   </code>
                   <CopyButton value={p.installCommand} label="" size="sm" client:load />
                 </div>
@@ -106,19 +127,19 @@ const upcomingPlugins = [
       ))}
     </div>
 
-    <!-- Upcoming plugins -->
+    <!-- Built-in threshold schemes -->
     <Reveal>
       <div class="mt-12 mb-6">
-        <p class="mono-label">In development</p>
-        <h2 class="mt-2 font-sans text-2xl font-bold">Upcoming plugins</h2>
+        <p class="mono-label">Shipped in workspace</p>
+        <h2 class="mt-2 font-sans text-2xl font-bold">Built-in threshold &amp; hybrid scheme crates</h2>
         <p class="mt-1 text-sm text-muted">
-          These plugins are in development. Watch the repos or contribute via PR.
+          Link-time registered via Confium's open/closed scheme registry — no separate binary install required.
         </p>
       </div>
     </Reveal>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {upcomingPlugins.map((p, i) => (
+      {builtinSchemes.map((p, i) => (
         <Reveal delayMs={i * 40}>
           <div class="card p-5 h-full">
             <h3 class="font-sans text-base font-bold font-mono">{p.name}</h3>

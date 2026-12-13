@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: Confium's 66-crate Rust workspace as a layered graph — engine and plugin contract, shared crypto foundations, six products, services, and the binding surfaces that wrap them.
+description: Confium's 75+-crate Rust workspace as a layered graph — engine and plugin contract, classical and post-quantum threshold foundations, CFRG hybrid transport, six products, services, and five language bindings.
 audience: developer
 order: 1
 group: architecture
@@ -9,12 +9,14 @@ group: architecture
 # Architecture
 
 Confium is open-source infrastructure for distributed cryptographic
-trust. One repository holds everything: a 66-crate Rust workspace
-with the engine and its plugin contract, the threshold-cryptography
-foundations, six products built on those foundations, and the
-services and bindings that carry them to applications — plus a few
-deliberately non-Rust edges (a Go package, a Go Terraform provider,
-a Cloudflare Worker log edge, and a standalone Python build).
+trust. One repository holds the 75+-crate Rust workspace: the plugin
+engine and its `cfmp_*` contract, classical and post-quantum threshold
+foundations (`confium-tc-*`, `confium-hybrid-kem`), the 177-vector NIST
+ACVP suite (`confium-acvp`), six product surfaces, and the services and
+native language bindings — alongside dedicated sibling repositories for
+the Ruby gem (`confium-ruby`), the 8-interface Botan 3.14 provider
+plugin (`confium-plugin-botan`), specifications (`specs`), Homebrew tap,
+and Terraform modules.
 
 The Rust workspace is a **strictly layered graph** — dependencies
 point downward only and there are no cycles. Every crate carries
@@ -75,10 +77,11 @@ contract:
 | `cfmp_metadata` *(optional)* | Name, version, vendor, license for the registry. |
 | `cfmp_query_dependencies` *(optional)* | Dependencies resolved before `cfmp_initialize`. |
 
-Shipped interfaces: `hash`, `rng`, `cipher`, `aead`, `kdf`, `kem`,
-`keyfmt`, `signature`. Adding an interface type means writing a
-module that registers itself — no edits to existing code
-(link-time registration via `inventory`).
+Shipped interfaces: `hash`, `aead`, `rng`, `kdf`, `symmetric`, `kem`,
+`signature`, `keyfmt` (all eight implemented in `confium-plugin-botan`
+for Botan 3.14). Adding an interface type means writing a module that
+registers itself — no edits to existing code (link-time registration via
+`inventory`).
 
 ## Bindings do not go through the C ABI
 
