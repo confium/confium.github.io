@@ -104,6 +104,7 @@ cargo test -p confium-it --test mpts_pqc_evaluation -- --nocapture
 | `SLH-DSA-SHAKE-128f` (`mpc_prf`) | FIPS 205 | 24 | 17,088 B | Computation (PRAWNS/Aker Boolean-MPC PRF) |
 | `FROST-Ed448` | RFC 8032 | 2 | 114 B | DKG + computation (2-round FROST) |
 | `CMP20-ECDSA-P256 / P384 / P521` | FIPS 186-5 | 4 | 64–132 B | DKG + computation (MtA + identifiable abort) |
+| `CMP20-ECDSA-BP512` (brainpoolP512r1) | FIPS 186-5 / RFC 5639 | 4 | 128 B | DKG + computation; cross-verified against the OpenSSL CLI |
 
 ## NIST MPTS harness
 

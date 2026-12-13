@@ -1,0 +1,74 @@
+---
+title: "Threshold-PRF SLH-DSA: signing without reconstructing the seed"
+description: How Confium's PRAWNS/Aker Boolean-MPC threshold-PRF layer evaluates PRF_msg, WOTS+ chains, and FORS sibling leaves inside a 2-of-N MPC so SK.seed and SK.prf are never reconstructed — producing bit-exact FIPS 205 signatures.
+date: 2026-12-13
+category: how-things-work
+---
+
+# Threshold-PRF SLH-DSA
+
+FIPS 205 SLH-DSA is built from one seed. `SK.seed` feeds the entire
+Merkle tree of WOTS+ and FORS keys, and `SK.prf` signs the tree's root.
+A threshold implementation that reconstructs either value — even
+momentarily, even inside one process — concentrates the whole identity
+in a single memory location. Confium's `confium-tc-slh-dsa::mpc_prf`
+takes the other path: the hash tree is **evaluated inside MPC**, and
+only the standard signature bytes ever leave the computation.
+
+## What runs where
+
+The protocol splits a `t`-of-`n` ceremony into two phases:
+
+**Offline (message-independent).** A dealer (or a DKG-protected
+preprocessor) Shamir-shares `SK.seed` and `SK.prf` over `GF(2^8)` and
+supplies Beaver multiplication triples for the Boolean layer.
+Confium's provider streams triples generated on the fly with an
+OS-seeded SHAKE256 DRBG, so preprocessing size is never a fixed file.
+
+**Online (one message).** The quorum runs, in order:
+
+1. `PRF_msg(SK.prf, opt_rand, M)` — the per-message randomness seed.
+2. The FORS leaves and roots for the message digest — each sibling
+   secret leaf is derived and hashed **inside MPC**; only the public
+   leaf hashes are opened to the aggregator.
+3. The selected WOTS+ chains along the authentication path.
+
+Every step is a composition of `F = SHAKE256(seed, ADRS)` calls, and
+every `SHAKE256` call is evaluated as a Boolean circuit over the
+secret-shared bits. The verifier at the end sees exactly what a
+single-signer FIPS 205 run would produce.
+
+## The two conversions that make it cheap
+
+Turning Shamir shares into Boolean-circuit inputs normally costs
+opening rounds. Two design choices remove them:
+
+- **GF(2^8) Lagrange conversion** — the threshold combiner is a linear
+  map, so converting `t` Shamir shares into XOR shares is a fixed
+  `GF(2^8)` matrix multiply with **zero rounds of communication**.
+  Every party applies its row locally.
+- **Streaming Beaver triples** — the Boolean multiplications inside
+  SHAKE256 consume triples from the streaming provider. Because
+  triples are message-independent, they can be produced at any rate
+  before the ceremony; the online phase never blocks on them.
+
+## What the adversary sees
+
+An attacker corrupting up to `t − 1` parties observes: their own
+shares (one Shamir share each — information-theoretically useless),
+the public leaf hashes and authentication path (identical to what a
+public FIPS 205 verification consumes), and the final signature.
+`SK.seed`, `SK.prf`, and every sibling secret leaf remain shared
+throughout. The output signature is **bit-exact**: the bundled
+`slh-dsa` reference implementation verifies it with no modification,
+across all six `SLH-DSA-SHAKE-*` parameter sets.
+
+## Trust grade
+
+This is **computation-grade** threshold signing: security holds against
+the corrupted-minority adversary under the standard
+honest-majority-with-trusted-preprocessing MPC model. Confium marks
+each scheme with its trust grade — [control-grade sharing for SLH-DSA
+key custody](/docs/security-model/) remains available where a simpler
+trust base is preferred, and the MPC-PRF layer adds computation-grade
+signing without seed reconstruction on top.
