@@ -1,0 +1,81 @@
+---
+title: "Dealer-less DKG and SPDZ active security: removing the last trusted party"
+description: Module-LWE Feldman VSS DKG gives ML-KEM and ML-DSA ceremonies no dealer at all — and a GF(2^64) SPDZ MAC layer upgrades MPC-over-FO ML-KEM decapsulation from semi-honest to active-malicious security with 2^-64 soundness in a single verification round.
+date: 2026-12-13
+category: how-things-work
+---
+
+# Dealer-less DKG and SPDZ active security
+
+A threshold ceremony is only as trustworthy as its setup. Two
+mechanisms in Confium close the remaining gaps: a **dealer-less
+distributed key generation** for the lattice schemes, and an
+**active-security MAC layer** over the MPC that decapsulates ML-KEM.
+
+## Dealer-less Module-LWE Feldman VSS DKG
+
+Both FIPS 203 ML-KEM and FIPS 204 ML-DSA keys are Module-LWE key
+pairs: a public matrix `A` (expanded from a public seed `rho`), a
+secret `s`, and the error `e` with `(s, e)` small. The DKG builds
+exactly that shape without a dealer, in three rounds:
+
+**Round 1 — commit.** Each party `i` draws a seed contribution
+`rho_i` and a commitment `H(rho_i)`, plus its local small secret
+share pieces `(s1_i, s2_i)` sampled from the `eta`-bounded
+coefficient distribution. It broadcasts the commitments only.
+
+**Round 2 — reveal.** Parties open `rho_i`. The matrix seed is
+`rho = H(rho_1 || … || rho_n)`, unbiased because the commitments
+bind every party to its contribution before anything is revealed. A
+party whose reveal does not match its commitment is **named** — an
+identifiable `DkgComplaint` abort, not a silent failure.
+
+**Round 3 — Feldman commitments.** Working in the NTT domain, each
+party broadcasts `C_{i,m} = Â · a_{i,m} + b_{i,m}` for every other
+party `m` (a Module-LWE encryption of the per-recipient share), plus a
+digest of every share it sent. Any share that fails its digest, or
+whose commitment equation does not hold, identifies the offender by
+construction. The resulting secret is `s = Σ s_i` — known to nobody.
+
+The DKG output plugs directly into the schemes: the ML-KEM shares
+feed [computation-grade MPC-over-FO
+decapsulation](/concepts/mpc-over-fo-ml-kem/) over `hybrid://`
+channels, and the ML-DSA shares feed [TALUS one-round
+signing](/concepts/talus-one-round-ml-dsa/) — verified by the
+unmodified FIPS 204 reference.
+
+## SPDZ GF(2^64) active MACs
+
+MPC-over-FO ML-KEM opens intermediate Beaver values mid-circuit. A
+semi-honest adversary follows the protocol; an **active** one can
+corrupt an opened value by a single bit and steer the decapsulation.
+The SPDZ layer (`confium-tc-ml-kem::mpc_spdz`) authenticates every
+opened wire:
+
+- **Per-bit MACs over `GF(2^64)`.** Every secret bit `x` carries a
+  MAC `γ·x + δ`, keyed by a global MAC key `γ` split so no coalition
+  below the threshold learns it (`X^64 + X^4 + X^3 + X + 1` is the
+  field polynomial; `gf2_64_mul` is the carry-less product).
+- **Zero-round lane rotation.** The Boolean-MPC Keccak-f[1600]
+  permutation rotates lanes. Rotating a lane permutes its 64 per-bit
+  MACs by the same permutation — pure local reordering, **no
+  communication**.
+- **One-round batch check.** After the online phase, all opened
+  values are checked in a single Fiat-Shamir-derived random linear
+  combination (`verify_mac_batch`). Any single-bit corruption
+  survives the check with probability at most `2^−64`.
+
+Confium's test suite includes the negative case: flip one bit of an
+opened value mid-Keccak and the MAC check fires.
+
+## What this buys
+
+| Threat | Semi-honest MPC-over-FO | With SPDZ MACs |
+|---|---|---|
+| Passive eavesdropper | secure | secure |
+| Corrupted-openings adversary | undetected corruption | detected with prob. `1 − 2^−64` |
+| Dealer compromise | n/a (dealer-less DKG) | n/a (dealer-less DKG) |
+| Byzantine DKG party | named, identifiable abort | named, identifiable abort |
+
+Read the [security model](/docs/security-model/) for the full
+control-vs-computation trust-grade table.

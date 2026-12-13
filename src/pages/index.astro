@@ -19,6 +19,16 @@ const howItWorks = [
     body: 'Bit-sliced A2B, exact Barrett compression, Boolean Keccak-f[1600], daBit CBD, and GF(2^64) SPDZ active MACs preserve FIPS 203 implicit rejection without revealing the secret.',
   },
   {
+    title: 'Dealer-less DKG & SPDZ active security',
+    href: '/concepts/dealer-less-dkg-active-security/',
+    body: 'Three-round Module-LWE Feldman VSS DKG with identifiable aborts, plus the GF(2^64) SPDZ MAC layer that upgrades ML-KEM decapsulation to active security with 2^-64 soundness.',
+  },
+  {
+    title: 'Threshold-PRF SLH-DSA',
+    href: '/concepts/threshold-prf-slh-dsa/',
+    body: 'PRAWNS/Aker Boolean-MPC evaluates PRF_msg, WOTS+ chains, and FORS sibling leaves inside MPC — bit-exact FIPS 205 signatures with SK.seed and SK.prf never reconstructed.',
+  },
+  {
     title: 'hybrid:// transport & CFRG hybrid KEM combiners',
     href: '/concepts/hybrid-transport-cfrg-combiners/',
     body: 'Noise_XX peer authentication layered with pluggable draft-irtf-cfrg-concrete-hybrid-kems combiners (X-Wing, MLKEM768-P256, MLKEM1024-P384, MLKEM1024-P521) for PQ-confidential ceremonies.',
@@ -125,7 +135,7 @@ const howItWorks = [
           All concepts →
         </a>
       </div>
-      <div class="grid md:grid-cols-3 gap-6">
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {howItWorks.map((guide) => (
           <a
             href={guide.href}
@@ -144,11 +154,12 @@ const howItWorks = [
     <div class="max-w-4xl mx-auto text-center">
       <h2 class="text-3xl font-bold mb-4">Standard-verifiable outputs, end to end</h2>
       <p class="text-gray-600 max-w-2xl mx-auto">
-        CMP20 (P-256/384/521), FROST (Ed25519/Ed448), Shoup RSA, TALUS one-round
-        ML-DSA-44/65/87, computation-grade MPC-over-FO ML-KEM-512/768/1024 with
-        SPDZ active MACs, PRAWNS/Aker threshold-PRF SLH-DSA, NIST Round 3
-        Threshold MAYO, CFRG hybrid KEM combiners, and RFC 6962 transparency logs —
-        all in one BSD-2-Clause framework. 75+ Rust crates, 177 NIST ACVP vectors,
+        CMP20 (P-256/384/521 + brainpoolP512r1), FROST (Ed25519/Ed448), Shoup RSA,
+        TALUS one-round ML-DSA-44/65/87, computation-grade MPC-over-FO
+        ML-KEM-512/768/1024 with SPDZ active MACs, PRAWNS/Aker threshold-PRF
+        SLH-DSA, NIST Round 3 Threshold MAYO, RFC 9980 OpenPGP PQC via RNP 0.19,
+        CFRG hybrid KEM combiners, and RFC 6962 transparency logs —
+        all in one BSD-2-Clause framework. 80+ Rust crates, 177 NIST ACVP vectors,
         5 language bindings, and an 8-interface Botan 3.14 provider plugin.
       </p>
       <div class="flex flex-wrap justify-center gap-4 mt-8">

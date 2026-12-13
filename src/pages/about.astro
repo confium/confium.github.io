@@ -71,8 +71,9 @@ import Reveal from '../components/vue/Reveal.vue';
         threshold signing (Mode 4).
       </p>
       <p>
-        Every threshold scheme in Confium — classical (CMP20 P-256/384/521,
-        FROST Ed25519/Ed448, Shoup RSA) and post-quantum (FIPS 203 ML-KEM
+        Every threshold scheme in Confium — classical (CMP20 P-256/384/521 +
+        brainpoolP512r1, FROST Ed25519/Ed448, Shoup RSA, RFC 9980 OpenPGP PQC
+        key generation and signing via RNP 0.19) and post-quantum (FIPS 203 ML-KEM
         with computation-grade MPC-over-FO and SPDZ active MACs, FIPS 204
         ML-DSA with TALUS one-round signing and dealer-less Module-LWE DKG,
         FIPS 205 SLH-DSA across all twelve parameter sets including

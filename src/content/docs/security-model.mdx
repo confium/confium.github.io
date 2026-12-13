@@ -25,8 +25,8 @@ grades (documented in each crate's `SECURITY.md`):
 
 - **Computation-grade (`T`-of-`N` computation)**: the private key is
   never reconstructed anywhere during the ceremony. Classical schemes
-  (`CMP20` P-256/384/521, `FROST` Ed25519/Ed448, Shoup RSA, P-curve
-  ECDH) and the post-quantum MPC layers (`TALUS` one-round ML-DSA +
+  (`CMP20` P-256/384/521 + brainpoolP512r1, `FROST` Ed25519/Ed448,
+  Shoup RSA, P-curve and brainpoolP512r1 ECDH) and the post-quantum MPC layers (`TALUS` one-round ML-DSA +
   dealer-less Module-LWE DKG, `mpc_fo_decaps` + `mpc_spdz` active
   `GF(2^64)` MACs + dealer-less ML-KEM DKG, `mpc_prf` PRAWNS/Aker
   SLH-DSA, and `confium-tc-mayo`) operate directly on secret-shared
