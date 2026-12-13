@@ -1,112 +1,87 @@
 ---
 title: "Capabilities"
-description: "Every shipped feature in Confium — threshold signing, transparency log, keyless mode, security primitives, language bindings, infrastructure, and deployment tiers."
+description: "Every shipped feature in Confium — classical and post-quantum threshold signing and KEM decapsulation, CFRG hybrid transport, transparency logs, keyless OIDC ceremonies, five language bindings, and the Botan 3.14 8-interface plugin."
 order: 0
 group: start
 ---
 
 # Capabilities
 
-Everything Confium ships today. Each feature is backed by runnable
-code, spec'd, and documented.
+Everything Confium ships today. Each capability is backed by runnable
+code, verified against unmodified reference verifiers, and covered by CI.
 
-## Threshold signing
+## Classical threshold cryptography
 
-| Feature | Details |
-|---|---|
-| **CMP20** (P-256) | Non-interactive DKG, 3-round signing, identifiable abort |
-| **GG18** (P-256) | Classic 4-round signing, interop with existing deployments |
-| **FROST-P256** | Shamir split/recover + single-party ECDSA-P256 sign |
-| **FROST-ed25519** | RFC 8032 Ed25519 threshold signing |
-| **ElGamal-P256** | Threshold encryption KEM (encapsulate / partial_decrypt / aggregate) |
-| **Batch signing** | Sign N messages with one DKG — binding-overhead amortized |
-| **Proactive refresh** | Herzberg annual share rotation without changing joint key |
-| **Deterministic keygen** | Feature-gated seed-based keygen for reproducible test fixtures |
-
-## Transparency log
-
-| Feature | Details |
-|---|---|
-| **Merkle tree** | RFC 6962 / RFC 9162 append-only log |
-| **Inclusion proofs** | Cryptographic proof that an entry is in the log |
-| **Consistency proofs** | Proof that the log hasn't been rewritten |
-| **OTS anchoring** | Bitcoin-anchored timestamps via OpenTimestamps |
-| **ERS archival** | RFC 4998 Evidence Record Syntax for long-term retention |
-| **Witness gossip** | Third-party witnesses countersign tree heads |
-| **Monitor tool** | Independent verifier detecting fork attempts |
-| **Cert-aware API** | All Confium-issued certs (code, SSH, document, TLS, institutional) |
-
-## Keyless threshold signing
-
-| Feature | Details |
-|---|---|
-| **OIDC verification** | GitHub Actions, Google, GitLab, Okta, Azure AD, custom |
-| **Ephemeral ceremonies** | Per-ceremony DKG — no persistent keys |
-| **Fulcio-style certs** | Short-lived cert binding OIDC identities to joint key |
-| **Rekor-style anchoring** | Every ceremony anchored to log.confium.org |
-
-## Security primitives
-
-| Feature | Details |
-|---|---|
-| **Zeroize-on-drop** | Secret scalars cleared on Drop across all TC crates |
-| **Wycheproof harness** | Google's adversarial test vectors (feature-gated) |
-| **Audit auto-fire** | Every signing op fires audit events to configured sink |
-| **DSL depth limit** | Attribute DSL rejects predicates deeper than 32 levels |
-| **Input size caps** | 1 MiB max input size on every binding boundary |
-| **Typed errors** | Full hierarchy: ThresholdError, VerificationError, etc. |
-
-## Language bindings
-
-| Binding | Install | Surface |
-|---|---|---|
-| **Ruby** | `gem install confium` | Full: sign + verify + TC + PKI + transparency + audit |
-| **Python** | `pip install confium` | Full: sign + verify + TC + PKI + transparency |
-| **Node.js** | `npm install @confium/confium-node` | Server-side signing (napi-rs) |
-| **WASM (browser)** | `npm install @confium/confium-wasm` | Verifier-only (browsers verify, servers sign) |
-| **WASM (WASI)** | `npm install @confium/confium-wasm` + `--features sign` | Edge signing (Cloudflare Workers, Fastly, Deno) |
-| **Go** | `go get github.com/confium/confium-go` | Scaffold (cgo bridge) |
-| **Rust** | `cargo add confium-core` | Full API — the source of truth |
-
-## Infrastructure
-
-| Feature | Details |
-|---|---|
-| **CLI** | `confium tc keygen`, `confium tc sign`, `confium log append`, etc. |
-| **Log server** | `confium-log-server` — single binary, embedded SQLite/PostgreSQL |
-| **Monitor** | `confium-log-monitor` — third-party fork detection |
-| **Docker** | Multi-stage Dockerfile + docker-compose |
-| **GitHub Action** | `uses: confium/threshold-sign@v1` |
-| **Homebrew** | `brew install confium/tap/confium` |
-| **Nix** | `nix profile install github:confium/confium#confium` |
-| **Share persistence** | `Confium::TC::ShareFile` / `confium.ShareFile` (Ruby + Python) |
-
-## Log deployment tiers
-
-| Tier | Storage | Cost/month | When |
+| Scheme | Standard | Trust grade | Highlights |
 |---|---|---|---|
-| Tier 1 | SQLite | $5 | Dev |
-| Tier 2 | PostgreSQL + CDN | $200 | Small production |
-| Tier 3 | Multi-region PostgreSQL | $2k–10k | Large production |
-| Tier 4 | Pure edge (Cloudflare Workers + D1) | $220 | Production at scale |
+| **CMP20** (`P-256`, `P-384`, `P-521`) | FIPS 186-5 | DKG + computation | Non-interactive DKG (including 1-of-1), Paillier MtA, identifiable abort |
+| **GG18** (`P-256`) | FIPS 186-5 | DKG + computation | Classic 4-round signing for legacy interop |
+| **FROST-Ed25519** & **FROST-Ed448** | RFC 8032 | DKG + computation | Two-round threshold EdDSA verified against RFC 8032 §7.4 vectors |
+| **Shoup RSA** (`2048`, `3072`, `4096`) | RFC 8017 | Dealer + computation | PKCS#1 v1.5 and PSS partial signature combination mod N |
+| **Threshold ECDH** (`P-256`, `P-384`, `P-521`, `X25519`, `X448`) | NIST SP 800-56A / RFC 7748 | Computation (P-curves) / Control (X-curves) | Threshold key agreement backing CFRG hybrid KEMs |
+| **ElGamal-P256** | — | DKG + computation | Threshold encryption KEM (`encapsulate` / `partial_decrypt` / `aggregate`) |
+| **Batch signing & proactive refresh** | — | Computation | Amortized batch signing; Herzberg share rotation without key change |
 
-## Use cases (18 runnable examples)
+## Post-quantum threshold cryptography & research frontier
 
-1. Code signing
-2. Document signing
-3. Custody / key escrow
-4. Container image signing
-5. Git commit signing
-6. SSH certificate signing
-7. RFC 3161 timestamping
-8. SBOM signing
-9. Verifiable Credentials
-10. Keyless CI signing
-11. TLS certificate issuance
-12. Email S/MIME signing
-13. Blockchain anchoring
-14. Legal document signing (eIDAS)
-15. Medical records signing (HIPAA)
-16. **AI/ML model signing** (new)
-17. **DNSSEC zone signing** (new)
-18. **Root CA key ceremony** (new)
+All post-quantum threshold crates emit **standard-verifiable outputs**
+checked by unmodified reference implementations. Research prototypes
+document their exact trust assumptions in per-crate `SECURITY.md` notes.
+
+| Scheme | Standard / Paper | Trust grade | Highlights |
+|---|---|---|---|
+| **Threshold ML-DSA-44/65/87** | FIPS 204, TALUS (`arXiv:2603.22109`) | Dealer-less DKG + computation | 5-round aggregation, **TALUS one-round online signing** (offline BCC presignatures), and **dealer-less Module-LWE Feldman VSS DKG** with identifiable abort |
+| **Threshold ML-KEM-512/768/1024** | FIPS 203, MPC-over-FO (`ePrint 2026/2220`) | Control + full computation + active SPDZ MACs | Control-grade dealer sharing, **full computation-grade MPC-over-FO decapsulation** (bit-sliced A2B, exact Barrett `Compress_d`, Boolean `Keccak-f[1600]`, `daBit` CBD, oblivious FO mux), **SPDZ `GF(2^64)` active MACs** (`2^-64` soundness), and **dealer-less Module-LWE DKG** over `hybrid://` |
+| **Threshold SLH-DSA** (all 12 sets) | FIPS 205, PRAWNS (`2026/2142`), Aker (`2026/2899`) | Control + computation (`mpc_prf`) | All twelve SHAKE/SHA2 parameter sets, joint-entropy DKG over `hybrid://`, and **computation-grade Boolean-MPC threshold-PRF signing** (`mpc_prf`) emitting bit-exact FIPS 205 signatures |
+| **Threshold MAYO** (`MAYO-1/2/3/5`) | NIST Round 3, `ePrint 2026/710` | Computation | Pure-Rust `GF(16)` Shamir + 4-round Beaver oblivious linear solve; cross-verified byte-for-byte against official NIST Round 3 C (`mayo-sys`) |
+| **RFC 9980 composites** | RFC 9980 §5.3.1 | Computation / Hybrid | Atomic classical + PQC signatures (`ML-DSA-65+Ed25519`, `ML-DSA-87+Ed448`, `SLH-DSA`) with fail-closed component checks |
+| **CFRG Hybrid KEMs & `hybrid://` transport** | `draft-irtf-cfrg-concrete-hybrid-kems` | Hybrid PQ/T | Pluggable OCP `TransportCombiner` registry on `hybrid://`: `mlkem768` (default), `mlkem768-x25519` (`xwing`), `mlkem768-p256`, `mlkem1024-p384`, `mlkem1024-p521` |
+
+## Conformance & verification gates
+
+| Gate | Coverage |
+|---|---|
+| **NIST ACVP suite (`confium-acvp`)** | **177 official NIST ACVP vectors** running in CI: ML-DSA (39), ML-KEM (18), and all twelve FIPS 205 SLH-DSA parameter sets (120) |
+| **Shared conformance corpus** | 24-case cross-language signature verification corpus replayed in Rust, Python, Ruby, Node.js, and browser WASM |
+| **NIST MPTS evaluation suite** | 13-scheme threshold PQC evaluation matrix (`confium-it --test mpts_pqc_evaluation`) measuring rounds, artifact sizes, and wall-clock latency |
+| **Shipped Artifact Audit** | Automated post-release & weekly audit installing published packages from crates.io, npm (with `npm audit signatures`), and RubyGems and replaying the corpus |
+| **Binding Surface Parity** | Generated `.pyi`, `.d.ts`, and `.rbs` surface inventories enforced in CI across all language bindings |
+
+## Transparency log & SIGNATIF verification
+
+| Feature | Details |
+|---|---|
+| **Merkle tree** | RFC 6962 / RFC 9162 append-only log with inclusion & consistency proofs |
+| **Witness gossip** | Multi-log quorum verification (`confium-transparency` + `confium-signatif`) |
+| **OTS anchoring & ERS archival** | Bitcoin OpenTimestamps anchoring and RFC 4998 Evidence Record Syntax |
+| **SIGNATIF verification pipeline** | Trust graphs, scope lattices, co-signed artifacts, graduated verdicts (`confium-signatif`) |
+| **Edge & monitor** | `confium-log-server`, `confium-log-edge` (Cloudflare Workers + D1), and `confium-log-monitor` |
+
+## Keyless threshold signing (Mode 4)
+
+| Feature | Details |
+|---|---|
+| **OIDC verification** | GitHub Actions, Google, GitLab, Okta, Azure AD, custom issuers |
+| **Ephemeral ceremonies** | Per-ceremony DKG — no persistent keys |
+| **Short-lived certs & log anchoring** | OIDC-bound threshold certificates anchored to `log.confium.org` |
+
+## Drop-in adapters & Botan 3.14 provider plugin
+
+| Component | Surface |
+|---|---|
+| **PKCS#11 v3.2 server** | `CKM_RSA_PKCS`, `CKM_ECDSA`, `CKM_ML_DSA`, `CKM_ML_KEM`, `CKM_SLH_DSA` dispatched to threshold quorums |
+| **OpenSSL 3.0 provider & TLS 1.3 signer** | Standard `libcrypto` and TLS handshake callbacks backed by threshold sessions |
+| **JCE provider** | Fail-closed Java algorithm registry routing through Confium |
+| **`confium-plugin-botan` (Botan 3.14)** | All **8 core FFI interfaces** (`hash`, `aead` incl. RFC 8452 AES-GCM-SIV, `rng`, `kdf`, `symmetric`, `kem` ML-KEM, `signature` classical + ML-DSA/SLH-DSA, `keyfmt` PKCS#8/SPKI) |
+
+## Language bindings & CLI
+
+| Surface | Install | Highlights |
+|---|---|---|
+| **Rust** | `cargo add confium-threshold` | Canonical API across 75+ crates (`#![forbid(unsafe_code)]`) |
+| **CLI (`confium`)** | `cargo install confium-cli` / `brew install confium/tap/confium` | `confium threshold keygen/profile-sign/verify --profile classical-128/192/256 \| pqc-128/192/256`, `profiles`, `doctor`, `log` |
+| **WASM (`@confium/confium-wasm`)** | `npm install @confium/confium-wasm` | Multi-variant (`web`/`bundler`/`node`), `wasm-opt -O3`, TypeScript facade, tree-shakable subpath exports (`./pqc`, `./transparency`, `./signatif`, `./pki`, `./composite`), 8 CI size budgets |
+| **Ruby (`confium`)** | `gem install confium` | Native `rb_sys` + `magnus` extension: full TC, PKI, transparency, real OTS client, `Cmp20.verify` + `MlDsa.verify` |
+| **Python (`confium`)** | PyO3 native extension | Composite, transparency, PKI, attributes, `Cmp20.verify` + `MlDsa.verify` |
+| **Node.js (`@confium/confium-node`)** | napi-rs native addon | Server-side threshold, PKI, transparency, `Cmp20.verify` |
+| **Go** | `confium-go` | cgo scaffold |

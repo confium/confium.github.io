@@ -1,19 +1,57 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Section from '../components/astro/primitives/Section.astro';
 import { products } from '../data/products';
+
+const latestPosts = (await getCollection('blog'))
+  .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0))
+  .slice(0, 4);
+
+const howItWorks = [
+  {
+    title: 'TALUS one-round threshold ML-DSA & dealer-less DKG',
+    href: '/concepts/talus-one-round-ml-dsa/',
+    body: 'Offline BCC-filtered presignatures reduce online FIPS 204 signing to a single round, paired with Module-LWE Feldman VSS DKG so no dealer ever holds the key.',
+  },
+  {
+    title: 'Computation-grade MPC-over-FO ML-KEM & SPDZ MACs',
+    href: '/concepts/mpc-over-fo-ml-kem/',
+    body: 'Bit-sliced A2B, exact Barrett compression, Boolean Keccak-f[1600], daBit CBD, and GF(2^64) SPDZ active MACs preserve FIPS 203 implicit rejection without revealing the secret.',
+  },
+  {
+    title: 'hybrid:// transport & CFRG hybrid KEM combiners',
+    href: '/concepts/hybrid-transport-cfrg-combiners/',
+    body: 'Noise_XX peer authentication layered with pluggable draft-irtf-cfrg-concrete-hybrid-kems combiners (X-Wing, MLKEM768-P256, MLKEM1024-P384, MLKEM1024-P521) for PQ-confidential ceremonies.',
+  },
+];
 ---
 
-<BaseLayout title="Confium — Threshold-Native Trust Infrastructure">
+<BaseLayout title="Confium — Post-Quantum Threshold-Native Trust Infrastructure">
   <section class="py-20 px-4">
     <div class="max-w-4xl mx-auto text-center">
+      <p class="text-xs font-mono uppercase tracking-widest text-blue-700 mb-3">
+        Classical + Post-Quantum Threshold Cryptography · BSD-2-Clause
+      </p>
       <h1 class="text-5xl font-bold tracking-tight">
         Threshold-native trust infrastructure
       </h1>
       <p class="text-xl text-gray-600 mt-6 max-w-2xl mx-auto">
-        Six products for distributed cryptographic trust — from threshold signing
-        to transparency logs to privacy-preserving computation.
+        Six products for distributed cryptographic trust — classical and
+        post-quantum threshold signing and decapsulation with standard-verifiable
+        FIPS 203/204/205 outputs, transparency logs, keyless OIDC ceremonies,
+        and browser verification.
       </p>
+      <div class="flex flex-wrap justify-center gap-4 mt-8">
+        <a href="/playground/" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700">
+          Try the Playground →
+        </a>
+        <a href="/blog/" class="border border-gray-300 px-6 py-3 rounded-lg font-medium hover:bg-gray-100">
+          Latest Announcements
+        </a>
+        <a href="/docs/capabilities/" class="border border-gray-300 px-6 py-3 rounded-lg font-medium hover:bg-gray-100">
+          Capabilities Matrix
+        </a>
+      </div>
     </div>
   </section>
 
@@ -46,24 +84,84 @@ import { products } from '../data/products';
   </section>
 
   <section class="py-16 px-4 bg-gray-50">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex items-baseline justify-between mb-8">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-wider text-blue-700">What's new</p>
+          <h2 class="text-2xl font-bold mt-1">Latest announcements</h2>
+        </div>
+        <a href="/blog/" class="text-sm font-medium text-blue-700 hover:underline">
+          All posts →
+        </a>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6">
+        {latestPosts.map((post) => (
+          <a
+            href={`/blog/${post.id}/`}
+            class="block bg-white border border-gray-200 rounded-xl p-6 hover:border-blue-400 transition-colors"
+          >
+            <p class="text-xs font-mono text-gray-500">
+              {post.data.date ? post.data.date.toISOString().slice(0, 10) : ''}
+              {post.data.category ? ` · ${post.data.category}` : ''}
+            </p>
+            <h3 class="text-lg font-bold mt-2 text-gray-900">{post.data.title}</h3>
+            {post.data.description && (
+              <p class="text-sm text-gray-600 mt-2">{post.data.description}</p>
+            )}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex items-baseline justify-between mb-8">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-wider text-teal-700">Deep dives</p>
+          <h2 class="text-2xl font-bold mt-1">How things work</h2>
+        </div>
+        <a href="/concepts/" class="text-sm font-medium text-blue-700 hover:underline">
+          All concepts →
+        </a>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        {howItWorks.map((guide) => (
+          <a
+            href={guide.href}
+            class="block border border-gray-200 rounded-xl p-6 hover:border-teal-500 transition-colors"
+          >
+            <h3 class="text-base font-bold text-gray-900">{guide.title}</h3>
+            <p class="text-sm text-gray-600 mt-2">{guide.body}</p>
+            <p class="text-xs font-medium text-teal-700 mt-4">Read guide →</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 px-4 bg-gray-50">
     <div class="max-w-4xl mx-auto text-center">
-      <h2 class="text-3xl font-bold mb-4">Built on proven cryptography</h2>
+      <h2 class="text-3xl font-bold mb-4">Standard-verifiable outputs, end to end</h2>
       <p class="text-gray-600 max-w-2xl mx-auto">
-        CMP20, GG18, FROST, Paillier homomorphic encryption, NIZK proofs,
-        RFC 6962 transparency logs, composite signatures — all in one BSD-2-Clause
-        open-source framework. 61 Rust crates, 945+ tests, 5 language bindings.
+        CMP20 (P-256/384/521), FROST (Ed25519/Ed448), Shoup RSA, TALUS one-round
+        ML-DSA-44/65/87, computation-grade MPC-over-FO ML-KEM-512/768/1024 with
+        SPDZ active MACs, PRAWNS/Aker threshold-PRF SLH-DSA, NIST Round 3
+        Threshold MAYO, CFRG hybrid KEM combiners, and RFC 6962 transparency logs —
+        all in one BSD-2-Clause framework. 75+ Rust crates, 177 NIST ACVP vectors,
+        5 language bindings, and an 8-interface Botan 3.14 provider plugin.
       </p>
       <div class="flex flex-wrap justify-center gap-4 mt-8">
-        <a href="/playground/" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700">
-          Try the Playground →
+        <a href="/docs/architecture/" class="border border-gray-300 bg-white px-6 py-3 rounded-lg font-medium hover:bg-gray-100">
+          Architecture
         </a>
-        <a href="/showcase/" class="border border-gray-300 px-6 py-3 rounded-lg font-medium hover:bg-gray-100">
-          In Production
+        <a href="/docs/security-model/" class="border border-gray-300 bg-white px-6 py-3 rounded-lg font-medium hover:bg-gray-100">
+          Security Model
         </a>
-        <a href="/docs/getting-started/" class="border border-gray-300 px-6 py-3 rounded-lg font-medium hover:bg-gray-100">
-          Get Started
+        <a href="/plugins/" class="border border-gray-300 bg-white px-6 py-3 rounded-lg font-medium hover:bg-gray-100">
+          Plugins
         </a>
-        <a href="https://github.com/confium/confium" class="border border-gray-300 px-6 py-3 rounded-lg font-medium hover:bg-gray-100">
+        <a href="https://github.com/confium/confium" class="border border-gray-300 bg-white px-6 py-3 rounded-lg font-medium hover:bg-gray-100">
           GitHub
         </a>
       </div>

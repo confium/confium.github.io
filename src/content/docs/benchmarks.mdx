@@ -80,6 +80,31 @@ which is the point: an attacker has to break both to forge.
   for both signing and verification. The hybrid is slower than
   either alone — that's the cost of post-quantum readiness.
 
+## NIST MPTS threshold PQC evaluation suite
+
+In addition to `confium-benchmarks` and `confium-test-harness`,
+`confium-it --test mpts_pqc_evaluation` executes all **13 shipped
+threshold schemes** end-to-end and verifies every output against
+unmodified reference verifiers:
+
+```sh
+cargo test -p confium-it --test mpts_pqc_evaluation -- --nocapture
+```
+
+| Scheme (2-of-3 unless noted) | Standard | Online rounds | Artifact | Trust grade |
+| --- | --- | ---: | ---: | --- |
+| `TALUS-ML-DSA-44` | FIPS 204 | 1 | 2,420 B | Dealer-less DKG + computation (1-round TALUS) |
+| `TALUS-ML-DSA-65` | FIPS 204 | 1 | 3,309 B | Dealer-less DKG + computation (1-round TALUS) |
+| `TALUS-ML-DSA-87` | FIPS 204 | 1 | 4,627 B | Dealer-less DKG + computation (1-round TALUS) |
+| `MPC-FO-ML-KEM-512` | FIPS 203 | 24 | 32 B | Dealer-less DKG + computation (MPC-over-FO) |
+| `MPC-FO-ML-KEM-768` | FIPS 203 | 24 | 32 B | Dealer-less DKG + computation (MPC-over-FO) |
+| `MPC-FO-ML-KEM-1024` | FIPS 203 | 24 | 32 B | Dealer-less DKG + computation (MPC-over-FO) |
+| `SPDZ-GF(2^64)-Keccak-SHA3-512` (3-party) | FIPS 202 / SPDZ | 25 | 64 B | Active malicious security (`2^-64` soundness) |
+| `Threshold-MAYO-1` | NIST Round 3 | 4 | 464 B | Computation (`GF(16)` Beaver oblivious solve) |
+| `SLH-DSA-SHAKE-128f` (`mpc_prf`) | FIPS 205 | 24 | 17,088 B | Computation (PRAWNS/Aker Boolean-MPC PRF) |
+| `FROST-Ed448` | RFC 8032 | 2 | 114 B | DKG + computation (2-round FROST) |
+| `CMP20-ECDSA-P256 / P384 / P521` | FIPS 186-5 | 4 | 64–132 B | DKG + computation (MtA + identifiable abort) |
+
 ## NIST MPTS harness
 
 For evaluation against the NIST Multi-Party Threshold Schemes

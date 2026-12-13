@@ -64,9 +64,21 @@ import Reveal from '../components/vue/Reveal.vue';
         to transport security.
       </p>
       <p>
-        Three deployment modes ship today: peer-to-peer threshold
-        crypto, PKI drop-in (PKCS#11 / OpenSSL / JCE adapters), and
-        Sovereign PKI for institutional certificate infrastructure.
+        Four layered deployment modes ship today: peer-to-peer threshold
+        cryptography (Mode 1), drop-in PKI adapters via PKCS#11 v3.2 /
+        OpenSSL 3.0 / JCE / TLS 1.3 (Mode 2), Sovereign PKI for institutional
+        certificate infrastructure (Mode 3), and OIDC-authenticated keyless
+        threshold signing (Mode 4).
+      </p>
+      <p>
+        Every threshold scheme in Confium — classical (CMP20 P-256/384/521,
+        FROST Ed25519/Ed448, Shoup RSA) and post-quantum (FIPS 203 ML-KEM
+        with computation-grade MPC-over-FO and SPDZ active MACs, FIPS 204
+        ML-DSA with TALUS one-round signing and dealer-less Module-LWE DKG,
+        FIPS 205 SLH-DSA across all twelve parameter sets including
+        PRAWNS/Aker Boolean-MPC PRF signing, NIST Round 3 MAYO, and RFC 9980
+        composites) — emits standard-verifiable outputs checked by unmodified
+        reference verifiers.
       </p>
     </Reveal>
 

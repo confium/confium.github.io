@@ -1,0 +1,88 @@
+---
+title: "TALUS one-round threshold ML-DSA and dealer-less Module-LWE DKG, explained"
+description: How Confium reduces online FIPS 204 threshold ML-DSA signing to a single round with BCC-filtered offline presignatures, and removes the trusted dealer via Module-LWE Feldman VSS with identifiable abort.
+date: 2026-12-13
+author: Confium Project
+category: how-it-works
+---
+
+# TALUS one-round threshold ML-DSA and dealer-less Module-LWE DKG
+
+Threshold post-quantum signing usually pays for security with latency:
+classic threshold ML-DSA needs five interactive rounds per signature.
+Confium's `confium-tc-ml-dsa` implements **TALUS**
+(`arXiv:2603.22109`), which collapses the online phase to **one
+round** while producing byte-standard FIPS 204 signatures.
+
+## Why one round matters
+
+A threshold signing ceremony's latency is dominated by its online
+rounds. Five interactive rounds mean every signing operation pays
+network round-trip costs across all participants — fine inside one
+data center, painful across continents. TALUS moves almost all work
+offline:
+
+1. **Offline preprocessing** — for each future signature, every party
+   samples a mask polynomial `y_i` and keeps it only if it passes the
+   BCC bound `‖LowBits(A·y_i)‖∞ < γ₂ − β`. Accepted masks statistically
+   guarantee the aggregate `z = Σ y_i + c·s1` stays inside the FIPS 204
+   norm envelope, so **rejection sampling vanishes online**.
+2. **Single-use presignature shares** — each accepted `y_i` becomes a
+   non-`Clone`, move-consumed `PresignatureShare`, so a presignature
+   can never be reused across two signatures (reuse would leak `s1`).
+3. **One online round** — once the message is known, the challenge
+   `c = H(μ ‖ w1)` is public; every party emits
+   `z_i = y_i + c·s1_i`, and the hint is derived from public values.
+   The aggregate is a standard `(c̃, z, h)` FIPS 204 signature that an
+   **unmodified `ml-dsa` verifier** accepts.
+
+## Dealer-less Module-LWE Feldman VSS DKG
+
+Classic threshold ML-DSA starts from a trusted dealer that generates
+the whole key and distributes shares. Confium removes the dealer
+entirely with a four-round Module-LWE Feldman VSS protocol:
+
+1. **Commit** — each party `i` draws a 32-byte `rho_i` contribution and
+   broadcasts `SHAKE256("confium-mldsa-dkg-rho-v1" ‖ i ‖ rho_i)`.
+2. **Reveal** — once all `N` commitments arrive, each party reveals
+   `rho_i`. Equivocation is caught by comparing against Round 1.
+3. **Deal** — the joint matrix seed
+   `rho = SHAKE256("...-rho-final-v1" ‖ rho_1 ‖ … ‖ rho_N)` is unbiased
+   (no single party chose it). Each party expands `Â = ExpandA(rho)`,
+   samples its own small `(s1_i, s2_i)` with coefficients in `{-1, 0, +1}`
+   so the aggregate secret respects FIPS 204 norms for small quorums,
+   builds degree-`(T-1)` Shamir polynomials `S1_i(X)`, `S2_i(X)`, and
+   broadcasts public NTT-domain Feldman commitments
+   `C_{i,m} = Â·a_{i,m} + b_{i,m}` plus per-recipient share digests.
+4. **Verify & finalize** — every party checks each incoming share
+   against BOTH its digest AND the algebraic Module-LWE Feldman
+   equation `Â·S1_i(j) + S2_i(j) = Σ_m j^m·C_{i,m} (mod q)`. Any
+   mismatch yields an identifiable `DkgComplaint { accuser, accused,
+   reason }` accusing the Byzantine peer exactly.
+
+The joint public key is `pk = rho ‖ t1` with
+`t = InvNTT(Σ_i C_{i,0})` — every party derives the identical standard
+FIPS 204 public key, and the resulting shares feed **directly** into
+TALUS one-round signing. No dealer ever exists in the trust boundary.
+
+## Honest research caveats
+
+Per-party masks are sampled in narrowed ranges, so the aggregate is a
+sum of uniforms rather than uniform — the statistical distance is
+quantified in the crate's `SECURITY.md`. The DKG assumes
+authenticated confidential pairwise channels (Confium's `hybrid://`
+transport with a selectable CFRG combiner) and documents the
+linear-in-`N` noise-width boundary for large rosters.
+
+## Try it
+
+```sh
+cargo test -p confium-tc-ml-dsa dkg_dealerless
+cargo test -p confium-it --test mpts_pqc_evaluation
+```
+
+## See also
+
+- [Post-quantum migration guide](/docs/pq-migration/)
+- [MPC-over-FO ML-KEM, explained](/concepts/mpc-over-fo-ml-kem/)
+- [Security model](/docs/security-model/)

@@ -40,8 +40,12 @@ export interface Sponsor {
 
 export const PROOF_POINTS: readonly ProofPoint[] = [
   {
+    title: 'Post-quantum threshold suite with standard outputs',
+    body: 'Threshold ML-DSA-44/65/87 (FIPS 204, including TALUS one-round online signing and dealer-less Module-LWE DKG), ML-KEM-512/768/1024 (FIPS 203, including computation-grade MPC-over-FO decapsulation with SPDZ active MACs), SLH-DSA across all twelve FIPS 205 sets (including PRAWNS/Aker Boolean-MPC PRF signing), and NIST Round 3 Threshold MAYO — every ceremony emits standard artifacts verified by unmodified verifiers.',
+  },
+  {
     title: 'Software upgrade, not HSM replacement',
-    body: 'Migrate to post-quantum signatures without re-issuing every certificate. Add an ML-DSA-65 component alongside Ed25519 via composite signatures; verifiers that haven\'t upgraded still accept the classical component, verifiers that have already migrated. No flag day, no forklift upgrade, no new hardware.',
+    body: 'Migrate to post-quantum signatures without re-issuing every certificate. Combine ML-DSA or SLH-DSA with classical Ed25519/ECDSA via RFC 9980 composites, and protect peer channels with selectable CFRG hybrid KEM combiners (X-Wing, MLKEM768-P256, MLKEM1024-P384, MLKEM1024-P521) over hybrid://.',
   },
   {
     title: 'Catches silent certificate fraud',
@@ -49,19 +53,15 @@ export const PROOF_POINTS: readonly ProofPoint[] = [
   },
   {
     title: 'Standards-only — no vendor lock-in',
-    body: 'PKCS#11 v3.0, OpenSSL 3.0 provider, JCE provider, CMS (RFC 5652), X.509, RFC 6962 transparency. Confium slots into existing infrastructure; it never asks you to adopt a proprietary protocol or a single-vendor SDK.',
-  },
-  {
-    title: 'Globally distributed signers',
-    body: 'The async coordinator handles round-trip latency across continents. Parties don\'t need to be online simultaneously — sessions complete over hours or days. A director in Tokyo can sign during their workday; a director in New York submits theirs hours later; the coordinator combines when quorum is reached.',
+    body: 'PKCS#11 v3.2 (including CKM_ML_DSA, CKM_ML_KEM, CKM_SLH_DSA), OpenSSL 3.0 provider, JCE provider, CMS (RFC 5652), X.509, RFC 6962 transparency, and a Botan 3.14 provider plugin covering all eight core FFI interfaces (including RFC 8452 AES-GCM-SIV).',
   },
   {
     title: 'Open source, BSD-2-Clause',
-    body: 'No per-transaction fees, no proprietary protocol, no CLA. Funded by the European Commission through NLnet\'s NGI Zero PET program and by Mozilla MOSS. Project decisions stay with the maintainer collective.',
+    body: 'No per-transaction fees, no proprietary protocol, no CLA. Sponsored by the European Commission through NLnet\'s NGI Zero PET program and by Mozilla MOSS. Project decisions stay with the maintainer collective.',
   },
   {
-    title: 'No unsafe code, anywhere',
-    body: 'Every crate carries `#![forbid(unsafe_code)]`. FFI is centralized in confium-core and uses edition 2024\'s #[unsafe(no_mangle)] form. All threshold protocols (FROST, CMP20, GG18) ship real cryptography — not stubs, not placeholders, not unfinished work.',
+    title: 'No unsafe code, verified against 177 NIST ACVP vectors',
+    body: 'Every threshold and protocol crate carries #![forbid(unsafe_code)] with FFI centralized in confium-core. Continuous CI verifies 177 official NIST ACVP vectors across ML-DSA, ML-KEM, and all twelve FIPS 205 SLH-DSA parameter sets, plus a 24-case shared conformance corpus across Rust, Python, Ruby, Node.js, and WASM.',
   },
 ] as const;
 

@@ -1,6 +1,6 @@
 ---
 title: Post-quantum migration
-description: Migrate from classical to post-quantum signatures via composite signatures. Software upgrade, not HSM replacement. No certificate re-issuance flag day.
+description: Migrate from classical to post-quantum cryptography with native pure-Rust FIPS 203/204/205 threshold schemes, RFC 9980 composites, CFRG hybrid:// transport combiners, and profile-driven CLI ceremonies.
 audience: developer
 order: 8
 group: guides
@@ -8,101 +8,94 @@ group: guides
 
 # Post-quantum migration
 
-The post-quantum migration problem is hard. Every existing
-certificate in the world is signed with a classical algorithm
-(RSA, ECDSA, Ed25519). When a sufficiently large quantum computer
-arrives, every one of those signatures becomes forgeable. But you
-can't re-issue every certificate on a single flag day — the
-installed base of verifiers won't all upgrade simultaneously.
+Every existing certificate and signing key in production today is
+classical (RSA, ECDSA, Ed25519). Migrating to post-quantum cryptography
+without a disruptive flag day requires two capabilities working together:
 
-Confium's answer: **composite signatures**. A composite signature
-contains the artifacts of multiple algorithms (e.g. Ed25519 +
-ECDSA-P256 + ML-DSA-65); verifiers check all components and accept
-the signature only if every component verifies. Migration becomes a
-software upgrade, not an HSM replacement.
+1. **Hybrid transition** — RFC 9980 composite signatures (`classical + PQC`)
+   and CFRG hybrid KEM transport (`hybrid://` with X-Wing / `MLKEM768-P256` /
+   `MLKEM1024-P384` / `MLKEM1024-P521`) so security holds as long as *either*
+   classical or post-quantum assumptions hold.
+2. **Threshold-native PQC** — distributing post-quantum keys across a
+   quorum (`ML-DSA-44/65/87`, `ML-KEM-512/768/1024`, `SLH-DSA`, `MAYO`)
+   while emitting **unmodified standard FIPS 203/204/205 artifacts** so
+   verifiers never need custom threshold verification code.
 
-## How composite signatures work
+## Native pure-Rust PQC support
 
-A composite signature is a value type that bundles:
+Confium ships native, pure-Rust (`#![forbid(unsafe_code)]`) signing,
+decapsulation, and verification across the NIST post-quantum standards,
+continuously tested against **177 official NIST ACVP vectors**:
 
-- A list of `(algorithm_oid, public_key, signature)` tuples.
-- Optional metadata describing the policy under which the composite
-  was produced.
+- **FIPS 204 (ML-DSA-44, ML-DSA-65, ML-DSA-87)**: 5-round threshold
+  aggregation, TALUS one-round-online signing, and dealer-less
+  Module-LWE Feldman VSS DKG (`confium-tc-ml-dsa`).
+- **FIPS 203 (ML-KEM-512, ML-KEM-768, ML-KEM-1024)**: control-grade
+  dealer sharing, full computation-grade MPC-over-FO decapsulation,
+  SPDZ `GF(2^64)` active MAC authentication, and dealer-less Module-LWE
+  DKG (`confium-tc-ml-kem`).
+- **FIPS 205 (SLH-DSA — all 12 SHAKE and SHA2 sets)**: control-grade
+  threshold signing, joint-entropy DKG, and computation-grade PRAWNS/Aker
+  Boolean-MPC threshold-PRF signing (`confium-tc-slh-dsa`).
+- **NIST Round 3 on-ramp**: pure-Rust Threshold MAYO (`confium-tc-mayo`)
+  cross-verified byte-for-byte against the official NIST Round 3 C
+  implementation, plus verify-only SQIsign/MAYO backends (`confium-verify-pqc`).
 
-Verification is per-component:
+## Profile-driven CLI migration
 
-1. For each component, look up the verifier for its algorithm OID.
-2. Verify the component's signature against the message.
-3. If every component verifies, the composite is valid.
-4. If any component fails or any required algorithm is missing, the
-   composite is invalid.
+The `confium threshold` CLI uses security profiles (`classical-128`,
+`classical-192`, `classical-256`, `pqc-128`, `pqc-192`, `pqc-256`) so
+operators switch from classical to post-quantum quorums with one flag:
 
-## Migration timeline
+```sh
+# Inspect available classical and post-quantum profiles
+confium threshold profiles
 
-### Phase 1 — Classical only (today)
+# Generate a 2-of-3 post-quantum ML-DSA-44 quorum (pqc-128)
+confium threshold keygen --profile pqc-128 --threshold 2 --parties 3 --out shares.json
 
-Existing certificates signed with Ed25519 or ECDSA-P256. Verifiers
-accept.
-
-### Phase 2 — Hybrid (migration begins)
-
-New certificates signed with a composite of (classical + PQ).
-Verifiers split into two populations:
-
-- **Upgraded** verifiers check both components. They accept the
-  composite as valid.
-- **Legacy** verifiers don't understand composites; they fall back
-  to the classical component and continue to accept.
-
-This is the key property: **adding a PQ component does not break
-legacy verifiers**.
-
-### Phase 3 — PQ required
-
-Once every verifier has been upgraded, the deployment policy is
-tightened: composite signatures must include a PQ component.
-Signers stop emitting classical-only signatures.
-
-### Phase 4 — PQ only
-
-Eventually the classical component can be removed. New certificates
-are PQ-only. The classical component is retained for archival
-verification of pre-migration signatures.
-
-## Software upgrade, not HSM replacement
-
-The entire migration happens via:
-
-1. A `confium-composite` crate update that knows about ML-DSA-65.
-2. A plugin that provides the ML-DSA-65 verifier (currently via
-   caller-supplied callback; native support arrives when a suitable
-   pure-Rust verifier crate ships).
-3. A deployment policy update that requires the new component.
-
-No new HSM. No re-issuance of every certificate. No flag day.
-
-## Caller-supplied PQ verifiers
-
-For PQ algorithms without a bundled pure-Rust verifier, Confium
-accepts a caller-supplied verifier callback. The deployment wires
-its preferred ML-DSA / SLH-DSA implementation (Botan plugin,
-in-process Rust crate, FFI to a C library, or a remote verification
-service) into the composite verifier.
-
-```ruby
-sig = Confium::Composite::Signature.new(components)
-result = sig.verify(message, {
-  "ML-DSA-65" => ->(pk, msg, sig) { my_ml_dsa_verifier.verify(pk, msg, sig) },
-})
+# Threshold-sign a hex message and verify with standard FIPS 204 verification
+SIG=$(confium threshold profile-sign --profile pqc-128 --shares shares.json --message 68656c6c6f)
+PUB=$(jq -r .public_key shares.json)
+confium threshold verify --profile pqc-128 --public-key "$PUB" --message 68656c6c6f --signature "$SIG"
 ```
 
-A missing verifier for any component is a hard failure, not a
-soft-accept. This is critical: the composite layer never silently
-accepts on the subset of components it can verify.
+## Four-phase composite migration
+
+### Phase 1 — Classical threshold baseline
+
+Replace single-holder HSM keys with CMP20 (`P-256/384/521`) or FROST
+(`Ed25519/Ed448`) quorums while preserving identical public keys and
+wire formats.
+
+### Phase 2 — Hybrid composites and `hybrid://` transport
+
+Enable RFC 9980 composite signatures (`ML-DSA-65+Ed25519`,
+`ML-DSA-87+Ed448`) in `confium-composite`. Every component is checked
+with fail-closed semantics: a missing verifier or a failed component
+always rejects the composite.
+
+Protect coordinator and peer-to-peer DKG traffic against harvest-now,
+decrypt-later adversaries using `hybrid://` with a selectable CFRG
+combiner (`mlkem768`, `mlkem768-x25519` / `xwing`, `mlkem768-p256`,
+`mlkem1024-p384`, or `mlkem1024-p521`).
+
+### Phase 3 — Post-quantum required
+
+Tighten deployment policy (`confium-signatif` / `confium-attributes`)
+and PKCS#11 v3.2 adapters (`CKM_ML_DSA`, `CKM_ML_KEM`, `CKM_SLH_DSA`)
+so every newly issued certificate or release signature carries a
+post-quantum proof.
+
+### Phase 4 — Pure post-quantum quorums
+
+Operate standalone FIPS 204 (`pqc-128/192/256`) or FIPS 205 threshold
+quorums while retaining classical verifiers for archival verification of
+historical transparency-log entries.
 
 ## See also
 
-- [Architecture](/docs/architecture/)
-- [the PKI product](/pki/)
-- [Use case: PQ migration](/use-cases/pq-migration/)
-- [Concepts: Composite signatures](/concepts/composite-signatures/)
+- [How TALUS one-round ML-DSA works](/concepts/talus-one-round-ml-dsa/)
+- [How computation-grade MPC-over-FO ML-KEM works](/concepts/mpc-over-fo-ml-kem/)
+- [How hybrid:// and CFRG combiners work](/concepts/hybrid-transport-cfrg-combiners/)
+- [Capabilities matrix](/docs/capabilities/)

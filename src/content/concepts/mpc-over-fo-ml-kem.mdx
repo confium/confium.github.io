@@ -1,0 +1,91 @@
+---
+title: "Computation-grade MPC-over-FO ML-KEM with SPDZ active MACs, explained"
+description: How Confium evaluates the full FIPS 203 Fujisaki-Okamoto transform inside MPC — bit-sliced A2B, exact Barrett compression, Boolean Keccak-f[1600], daBit CBD, and GF(2^64) SPDZ MACs — without any party ever seeing the decapsulation key.
+date: 2026-12-13
+author: Confium Project
+category: how-it-works
+---
+
+# Computation-grade MPC-over-FO ML-KEM with SPDZ active MACs
+
+FIPS 203 (ML-KEM) decapsulation runs the Fujisaki–Okamoto (FO)
+transform: hash the candidate plaintext, re-encrypt, compare
+ciphertexts, and select between the derived key and an
+implicit-rejection fallback. Threshold ML-KEM constructions usually
+stop at *control grade* — a combiner transiently reconstructs the
+`(d, z)` seed in memory.
+
+Confium's `confium-tc-ml-kem` goes all the way to **computation
+grade** (`ePrint 2026/2220`): the entire FO transform executes inside
+MPC over `T`-of-`N` Shamir shares, and **no party ever observes**
+`(d, z)`, the secret vector `ŝ`, the candidate plaintext `m'`, the
+re-encryption randomness `r'`, the re-encrypted ciphertext `c'`, the
+rejection key `K_perp`, or the equality bit `b`.
+
+## The arithmetic-to-Boolean bridge
+
+ML-KEM mixes two worlds: arithmetic mod `q = 3329` (NTT domain) and
+bit operations (Keccak hashing, compression comparisons). Confium
+bridges them with:
+
+- **64-way bit-sliced `A2B`** — converts 64 arithmetic shares mod 3329
+  into Boolean shares using a mod-q ripple-carry adder plus an
+  oblivious subtract-mux, processing 64 values in parallel per `u64`
+  lane.
+- **Exact Barrett `Compress_d`** — FIPS 203's compression
+  `round(2^d/q · x) mod q` becomes a single constant multiplication
+  with `M = 10_321_340` at `shift = 35`, exhaustively verified
+  bit-exact over every `x ∈ [0, 3329)` and every `d ∈ {1, 4, 5, 10, 11}`.
+- **`daBit` `B2A` conversion** — one-round `[b]_A = e + (1 − 2e)·[d]_A`
+  gadgets feed `SamplePolyCBD_η` noise generation and
+  `Decompress_1(m')` inside MPC.
+
+## Boolean-MPC Keccak-f[1600]
+
+Every hash in the FO transform (`SHA3-512`, `SHAKE256`, `PRF`) runs as
+a **word-parallel Boolean-MPC `Keccak-f[1600]`**: `θ`, `ρ`, `π`, and
+`ι` are fully linear and free; only the 24 `χ` rounds consume
+multiplications — 600 lane Beaver triples per permutation. A single
+decapsulation is verified bit-for-bit against the unmodified `ml-kem`
+crate on ML-KEM-512 (2-of-3), ML-KEM-768 (3-of-5, non-prefix), and
+ML-KEM-1024 (2-of-3), for both valid and single-bit-flipped tampered
+ciphertexts (implicit rejection is preserved exactly and is
+subset-invariant).
+
+## SPDZ `GF(2^64)` active MACs
+
+Semi-honest MPC tolerates honest-but-curious parties. Confium's
+`mpc_spdz` module upgrades opened Beaver values to **active malicious
+security with abort**:
+
+- Every secret-shared bit carries an information-theoretic `GF(2^64)`
+  MAC share under a secret-shared global key `α` (irreducible
+  polynomial `X^64 + X^4 + X^3 + X + 1`).
+- Linear Keccak steps preserve MACs locally with zero interaction
+  (rotating a lane permutes its 64 per-bit MACs).
+- A 1-round Fiat-Shamir batch MAC check runs before any output is
+  released — a single flipped bit in any opened Beaver value anywhere
+  in the circuit aborts with probability `≥ 1 − 2^−64`.
+
+## Honest research caveats
+
+Documented per-crate in `SECURITY.md` and
+`docs/MPC-FO-ALIGNMENT.md`: offline Beaver/`daBit` preprocessing uses
+a trusted CSPRNG dealer; arithmetic (`Z_3329`) stages are not yet
+MAC-authenticated (the SPDZ layer covers Boolean `Keccak` openings);
+implementations prioritize clarity and are not constant-time.
+Replacing the offline dealer with SPDZ/MASCOT-style distributed
+triple generation is tracked as future work.
+
+## Try it
+
+```sh
+cargo test -p confium-tc-ml-kem          # MPC-over-FO + SPDZ suites
+cargo test -p confium-it --test dkg_hybrid_e2e   # dealer-less DKG over real hybrid:// TCP
+```
+
+## See also
+
+- [Dealer-less ML-DSA DKG & TALUS, explained](/concepts/talus-one-round-ml-dsa/)
+- [hybrid:// transport & CFRG combiners](/concepts/hybrid-transport-cfrg-combiners/)
+- [Security model](/docs/security-model/)
