@@ -43,6 +43,7 @@ const {
 
 const siteName = 'Confium';
 const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
+const is404 = Astro.url.pathname === '/404/' || Astro.url.pathname === '/404.html';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 // Build the JSON-LD structured data block.
@@ -102,7 +103,7 @@ if (schemaType === 'FAQPage' && faqEntries.length > 0) {
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {!is404 && <link rel="canonical" href={canonical} />}
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />

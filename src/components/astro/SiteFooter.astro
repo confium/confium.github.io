@@ -26,6 +26,7 @@ const columns = [
       { label: 'Security', href: '/security/' },
       { label: 'Funding', href: '/funding/' },
       { label: 'Glossary', href: '/glossary/' },
+      { label: 'Terms', href: '/terms/' },
       { label: 'RSS feed', href: '/rss.xml' },
     ],
   },
@@ -93,10 +94,15 @@ const columns = [
 
     <div class="mt-12 pt-6 border-t border-white/10 flex flex-col md:flex-row items-baseline justify-between gap-3 text-xs">
       <p class="font-mono text-[#8a92b8]">
-        © {year} Ribose Group Inc. · Confium contributors · BSD-2-Clause
+        © {year} Ribose Group Inc. · Confium contributors · BSD-2-Clause · Content{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" class="underline hover:text-white transition-colors">CC BY 4.0</a>
+        {' '}·{' '}
+        <a href="/terms/" class="underline hover:text-white transition-colors">Terms</a>
       </p>
       <p class="font-mono text-[#8a92b8]">
-        Developed in the open · Sponsored by NLnet NGI Zero PET + Mozilla MOSS
+        An open source project of{' '}
+        <a href="https://www.ribose.com" class="underline hover:text-white transition-colors">Ribose</a>
+        {' '}· Sponsored by NLnet NGI Zero PET + Mozilla MOSS
       </p>
     </div>
   </div>
