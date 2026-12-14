@@ -27,6 +27,8 @@ export default defineConfig({
     '/docs/mode-4-keyless-threshold': '/keyless/',
     // Upstream docs still carry the pre-minisite /crates/ URL shape.
     '/crates/transparency': '/software/rust/docs/crates/transparency/',
+    // Upstream crates index links to https://www.confium.org/confium/ (RustDoc).
+    '/confium': '/software/rust/',
   },
   compressHTML: true,
   integrations: [vue(), sitemap(), mdx()],

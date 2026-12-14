@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/astro/PageHero.astro';
+---
+
+<BaseLayout
+  title="Terms of Use"
+  description="Terms of use and licensing for the Confium website, documentation, and open-source software."
+>
+  <PageHero
+    eyebrow="Legal"
+    title="Terms of use"
+    description="Licensing, attribution, and terms governing the use of the Confium website, documentation, and open-source software."
+  />
+
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12 prose prose-lg dark:prose-invert">
+    <h2>Website and documentation</h2>
+    <p>
+      Unless otherwise noted, the content and documentation on this website are licensed under the
+      <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>.
+      You are free to share and adapt the material for any purpose, provided you give appropriate credit,
+      provide a link to the license, and indicate if changes were made.
+    </p>
+
+    <h2>Open-source software</h2>
+    <p>
+      Confium software repositories are open source and distributed under their respective repository licenses
+      (primarily the BSD-2-Clause license). Please refer to the <code>LICENSE</code> file in each
+      <a href="https://github.com/confium">Confium GitHub repository</a> for the exact terms that apply to a given crate, binding, or tool.
+    </p>
+
+    <h2>No warranty</h2>
+    <p>
+      This website and the Confium software are provided on an &ldquo;as is&rdquo; basis, without warranties or
+      conditions of any kind, either express or implied, including without limitation any warranties of
+      merchantability, fitness for a particular purpose, or non-infringement.
+    </p>
+
+    <h2>Limitation of liability</h2>
+    <p>
+      In no event shall Ribose Group Inc., Confium contributors, or project sponsors be liable for any direct,
+      indirect, incidental, special, exemplary, or consequential damages arising in any way out of the use of
+      this website or the Confium software.
+    </p>
+
+    <h2>External links</h2>
+    <p>
+      This site may link to third-party websites or external repositories. Those sites are governed by their
+      own terms and privacy practices, and Confium is not responsible for their content or availability.
+    </p>
+
+    <h2>Project stewardship</h2>
+    <p>
+      Confium is an open source project of
+      <a href="https://www.ribose.com">Ribose</a>.
+      For security disclosures, see the <a href="/security/">security policy</a>.
+      For questions or bug reports, open an issue on
+      <a href="https://github.com/confium">GitHub</a>.
+    </p>
+  </div>
+</BaseLayout>

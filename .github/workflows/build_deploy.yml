@@ -52,6 +52,9 @@ jobs:
         env:
           CI: true
 
+      - name: Site conformance check
+        run: npm run check:conformance
+
       - name: Quality gates (OIML, forbidden language, spec completeness, NewsML-G2 feed)
         run: npm run check:gates
 
