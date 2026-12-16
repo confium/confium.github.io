@@ -38,6 +38,8 @@ const softwareFrontmatter = z.object({
   docs_ref: z.string().optional(),
   docs_subtree: z.string().default('docs'),
   docs_path_prefix: z.string().optional(),
+  repo_url: z.string().optional(),
+  docs_rs: z.string().optional(),
   weight: z.number().default(0),
 });
 

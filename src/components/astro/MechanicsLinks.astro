@@ -1,0 +1,79 @@
+---
+import catalog from '../../data/crates.json';
+import { getProduct } from '../../data/products';
+
+/**
+ * Bottom-of-page links shared by every product minisite page:
+ * the "how it works" mechanics guide(s) for that product and the
+ * product's crates, deep-linked into the generated crate catalogue.
+ */
+const MECHANICS: Record<string, { label: string; href: string }[]> = {
+  threshold: [
+    { label: 'Threshold signing mechanics', href: '/docs/mechanics/threshold-signing/' },
+    { label: 'Verification mechanics', href: '/docs/mechanics/verification/' },
+    { label: 'Services mechanics', href: '/docs/mechanics/services/' },
+  ],
+  transparency: [
+    { label: 'Transparency log mechanics', href: '/docs/mechanics/transparency/' },
+    { label: 'Services mechanics', href: '/docs/mechanics/services/' },
+  ],
+  pki: [
+    { label: 'Threshold PKI mechanics', href: '/docs/mechanics/pki/' },
+    { label: 'Verification mechanics', href: '/docs/mechanics/verification/' },
+    { label: 'Transparency log mechanics', href: '/docs/mechanics/transparency/' },
+  ],
+  keyless: [
+    { label: 'Keyless / OIDC mechanics', href: '/docs/mechanics/keyless/' },
+    { label: 'Threshold signing mechanics', href: '/docs/mechanics/threshold-signing/' },
+  ],
+  privacy: [{ label: 'Engine & plugin mechanics', href: '/docs/mechanics/engine/' }],
+  verify: [
+    { label: 'Verification mechanics', href: '/docs/mechanics/verification/' },
+    { label: 'Transparency log mechanics', href: '/docs/mechanics/transparency/' },
+  ],
+};
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const product = getProduct(slug);
+const mechanics = MECHANICS[slug] ?? [];
+const wanted = new Set(product?.crates ?? []);
+const crates = catalog.crates.filter((c) => wanted.has(c.name));
+---
+
+<section class="mt-16 border-t border-gray-200 pt-8">
+  {mechanics.length > 0 && (
+    <div>
+      <h2 class="text-xl font-bold mb-2">How it works</h2>
+      <ul class="space-y-1 text-sm">
+        {mechanics.map((m) => (
+          <li>
+            <a href={m.href} class="text-blue-600 hover:underline">{m.label} →</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {crates.length > 0 && (
+    <div class="mt-6">
+      <h2 class="text-xl font-bold mb-2">Crates in this product</h2>
+      <div class="flex flex-wrap gap-1.5">
+        {crates.map((c) => (
+          <a
+            href={`/ecosystem/crates/#${c.name}`}
+            class="font-mono text-xs px-2 py-1 rounded border border-gray-200 text-gray-700 hover:border-blue-400"
+          >
+            {c.name}
+          </a>
+        ))}
+      </div>
+      <p class="mt-2 text-xs text-gray-500">
+        <a href="/ecosystem/crates/" class="text-blue-600 hover:underline">All {catalog.crates.length} crates →</a>
+      </p>
+    </div>
+  )}
+</section>

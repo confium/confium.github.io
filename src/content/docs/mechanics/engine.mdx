@@ -1,0 +1,75 @@
+---
+title: "Engine & plugin mechanics"
+description: "How the Confium engine works: the plugin loader and link-time registry, the eight FFI interfaces, the plugin SDK, sandboxes, and the key store."
+audience: developer
+order: 18
+group: architecture
+---
+
+# Engine & plugin mechanics
+
+The engine (`confium-core`) is small on purpose: a plugin loader, a link-time interface registry, and the FFI entry points the rest of the workspace and its bindings call.
+
+## The eight interfaces
+
+| Interface | What it provides |
+| --- | --- |
+| `hash` | Cryptographic hash functions. |
+| `rng` | Random number generators. |
+| `cipher` | Symmetric ciphers. |
+| `aead` | Authenticated encryption. |
+| `kdf` | Key derivation. |
+| `kem` | Key encapsulation. |
+| `signature` | Signature algorithms. |
+| `keyfmt` | Key serialization / formatting. |
+
+Each interface module owns its opaque FFI type, its `InterfaceV0` vtable, the interface enum, a `Kind` struct and a `register_interface!` call, plus the `cfm_<iface>_*` exported entry points.
+
+## Open/closed registration
+
+Adding a new interface type is a new module that calls `register_interface!` — zero edits to existing code. Registration happens at link time via the `inventory` crate:
+
+```rust
+pub struct MyKind;
+impl PluginInterfaceKind for MyKind { /* name, max_version, build */ }
+register_interface!(MyKind);
+```
+
+A plugin author uses the proc-macro SDK (`confium-macros`):
+
+```rust
+#[plugin_interface(name = "hash", version = 0)]
+impl HashPlugin for MyHasher { /* create / update / finalize */ }
+
+#[export]
+#[plugin_metadata(name = "my-hash", version = "1.0", vendor = "acme")]
+struct MyPlugin;
+```
+
+## Loading and isolation
+
+- `confium-core` loads dynamic libraries (`libloading`) and matches the interface kind/version the library exports against the registry.
+- `confium-mock-plugin` is the reference test plugin.
+- Two isolation modes exist:
+  - `confium-sandbox-wasm` — wasmtime with a capability model.
+  - `confium-sandbox-process` — out-of-process plugin over subprocess IPC.
+- Plugins are distributed through the [registry](/plugins/) — publisher-signed manifests verified against trust roots (`confium-registry`, `confium-publish`).
+
+## Store
+
+`confium-store` keeps key material out of the rest of the engine: public metadata and private secrets are separated into compartments, and a backend supplies the actual persistence:
+
+| Backend crate | Storage |
+| --- | --- |
+| (built-in) | Memory, filesystem. |
+| `confium-store-pkcs11` | PKCS#11 v3.0 token (HSM). |
+| `confium-store-tpm` | TPM 2.0 sealed storage. |
+| `confium-store-cloud` | AWS / GCP / Azure cloud KMS. |
+| `confium-store-openpgp-card` | OpenPGP card (YubiKey, Nitrokey). |
+
+## Observability and deployment
+
+- `confium-observability` — structured logging, trace correlation, metrics, syslog.
+- `confium-deployment` — deployment manifest schema (TOML) and actor identity (manufacturer, lab, IA, BIML director).
+
+See also: [Architecture](/docs/architecture/), [Components](/docs/components/), [Plugins](/plugins/), [Services mechanics](/docs/mechanics/services/).

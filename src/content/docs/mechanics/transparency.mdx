@@ -1,0 +1,62 @@
+---
+title: "Transparency log mechanics"
+description: "How a Confium transparency log works: the RFC 6962 Merkle tree, inclusion and consistency proofs, checkpoints, OTS anchoring, ERS archival, witness gossip and monitors."
+audience: developer
+order: 4
+group: architecture
+---
+
+# Transparency log mechanics
+
+Every Confium signature, certificate, revocation or re-share event can be appended to an **append-only Merkle transparency log** (`confium-transparency`). The log provides cryptographic inclusion and consistency proofs that any verifier can check independently of the party that produced the artifact.
+
+## The tree
+
+- An **append-only Merkle tree** in the RFC 6962 model: entries are hashed leaves, internal nodes combine their children, and a signed **checkpoint** publishes the tree head (size + root) so it can be compared later.
+- Sequences are **0-based**; rebuilding the tree from the same entries and timestamps reproduces the same root deterministically.
+- Each entry has an `ArtifactType` (certificate issuance, signature, revocation, …) and the SHA-256 hash of the artifact. The entry payload itself stays wherever the artifact lives; the log only stores hashes.
+
+```rust
+use confium_transparency::{MerkleTree, entry::{ArtifactType, MerkleEntry}};
+
+let mut tree = MerkleTree::new();
+let seq = tree.append(MerkleEntry::new(0, ArtifactType::CertificateIssuance, hash));
+let proof = tree.inclusion_proof(seq)?;
+MerkleTree::verify_inclusion(entry_ref, &proof, tree.root())?;
+```
+
+## Proofs
+
+| Proof | Question answered |
+| --- | --- |
+| **Inclusion proof** | "Is this artifact in the log, at this tree size?" — the audit path from the leaf to the root. |
+| **Consistency proof** | "Is this tree an append-only extension of the earlier tree head?" — the RFC 6962 §2.1.3 consistency proof between two sizes. |
+
+Verifiers check proofs offline against the tree head they already trust. A monitor that sees two different heads for the same tree size has found a **fork**.
+
+## Anchoring and archival
+
+- **Checkpoints** — signed tree heads published by the log server.
+- **OpenTimestamps (OTS)** — tree roots are anchored to Bitcoin through public calendar servers; `confium-transparency::ots` builds the proof and upgrades it when the Bitcoin attestation lands.
+- **Evidence Records (RFC 4998 ERS)** — long-term archival: an evidence record packages the artifact hash plus a chain of timestamps, renewed as hash algorithms age.
+- **Witness gossip** — witnesses exchange signed heads so a single log operator cannot present different views to different verifiers.
+
+## The log stack
+
+| Crate | Role |
+| --- | --- |
+| `confium-transparency` | Tree, proofs, checkpoints, OTS, ERS, witness gossip. |
+| `confium-log-server` | HTTP log server (the reference implementation) — append, lookup, proof endpoints, certificate-aware API. |
+| `confium-log-edge` | Pure-edge deployment: Cloudflare Workers + D1 + Durable Objects (`GlobalMerger`) + Workers KV read cache. |
+| `confium-log-monitor` | Independent monitor: detects fork attempts, bad proofs and tree-size regression. |
+
+> **Hosted endpoint status.** The hosted `log.confium.org` endpoint is **not yet deployed** — the crates above are the reference implementations and can be run by anyone. Run your own log server with `cargo install confium-log-server`, or the edge variant with `npx wrangler deploy` from `crates/confium-log-edge`.
+
+## How the pieces fit
+
+1. A signer produces an artifact and submits its hash to a log server.
+2. The log appends the entry, updates the Merkle tree, publishes a signed checkpoint, and periodically anchors tree roots through OTS.
+3. Verifiers fetch an inclusion proof and check it against a checkpoint they trust.
+4. Monitors gossip checkpoints and watch for consistency violations and forks.
+
+See also: [Transparency logs](/docs/transparency-logs/), [log.confium.org reference](/docs/log-confium-org/), [Transparency product](/transparency/), [Mode 2 specification](/specs/11-mode2-pki-replacement/).

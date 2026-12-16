@@ -1,0 +1,810 @@
+{
+  "workspaceVersion": "0.10.13",
+  "pillars": [
+    {
+      "id": "engine",
+      "label": "Engine & plugin platform",
+      "blurb": "The plugin loader and link-time registry, the FFI contract, the proc-macro SDK, plugin sandboxes, and the reference mock plugin."
+    },
+    {
+      "id": "threshold",
+      "label": "Threshold cryptography",
+      "blurb": "Session primitives and the T-of-N schemes: classical ECDSA / EdDSA / RSA, post-quantum ML-DSA, ML-KEM, SLH-DSA and MAYO, threshold ECDH / ElGamal / ECIES / FHE, and hybrid KEM combiners."
+    },
+    {
+      "id": "crypto",
+      "label": "Cryptographic foundations",
+      "blurb": "Curve arithmetic, VSS and NIZK primitives, composite signatures, attribute-based thresholds, privacy tools, and verify-only PQC candidates."
+    },
+    {
+      "id": "pki",
+      "label": "PKI & certificates",
+      "blurb": "X.509 certificates, scoped delegation, CMS, XMLDSig, CT / OCSP / ACME integration, and the CycloneDX CBOM scanner."
+    },
+    {
+      "id": "transparency",
+      "label": "Transparency & registry",
+      "blurb": "RFC 6962 Merkle logs, OTS anchoring, ERS archival, the transparency-log server, and the signed plugin registry."
+    },
+    {
+      "id": "network",
+      "label": "Network & transport",
+      "blurb": "Multi-party transports (TCP, QUIC, WebSocket), the Noise_XX session transport, and the transport abstraction."
+    },
+    {
+      "id": "storage",
+      "label": "Store & hardware",
+      "blurb": "Compartmentalized key storage — memory, filesystem, PKCS#11, TPM 2.0, cloud KMS and OpenPGP card backends."
+    },
+    {
+      "id": "adapters",
+      "label": "PKI-replacement adapters",
+      "blurb": "Drop-in adapters that let existing consumers keep their APIs: PKCS#11 v3.0 server, OpenSSL 3.0 provider, TLS 1.3 signer and JCE provider."
+    },
+    {
+      "id": "services",
+      "label": "Services & coordination",
+      "blurb": "The signing coordinator, signerd, the verification server, the OIDC verifier and observability."
+    },
+    {
+      "id": "products",
+      "label": "Product facades",
+      "blurb": "Curated entry points for the deployment modes — Threshold, Keyless, Verify — plus the SIGNATIF verification framework."
+    },
+    {
+      "id": "surfaces",
+      "label": "CLI, daemon & bindings",
+      "blurb": "The command-line tool, the JSON-RPC daemon and the Node.js and WASM bindings (Python and Go live beside the workspace)."
+    },
+    {
+      "id": "ops",
+      "label": "Deployment & operations",
+      "blurb": "Deployment manifests and actor identity, auditable ceremony transcripts, the Kubernetes operator and threshold key patterns."
+    },
+    {
+      "id": "quality",
+      "label": "Testing, conformance & tooling",
+      "blurb": "ACVP and cross-language conformance vectors, the NIST MPTS evaluation harness, runnable examples, benchmarks, fuzz targets and cross-crate tests."
+    }
+  ],
+  "crates": [
+    {
+      "name": "confium-api",
+      "description": "Public Rust API and plugin SDK for the Confium threshold cryptography framework",
+      "pillar": "engine",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-api",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-api"
+    },
+    {
+      "name": "confium-core",
+      "description": "Engine: plugin loader, registry, and FFI entry points for the Confium framework",
+      "pillar": "engine",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-core",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-core"
+    },
+    {
+      "name": "confium-macros",
+      "description": "Proc-macros for Confium plugin authors",
+      "pillar": "engine",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-macros",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-macros"
+    },
+    {
+      "name": "confium-mock-plugin",
+      "description": "Reference mock plugin for testing Confium plugin loading",
+      "pillar": "engine",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-mock-plugin",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-mock-plugin"
+    },
+    {
+      "name": "confium-sandbox-process",
+      "description": "Out-of-process sandbox for isolating Confium plugin execution",
+      "pillar": "engine",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-sandbox-process",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-sandbox-process"
+    },
+    {
+      "name": "confium-sandbox-wasm",
+      "description": "WASM sandbox for browser-based Confium director signing",
+      "pillar": "engine",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-sandbox-wasm",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-sandbox-wasm"
+    },
+    {
+      "name": "confium-hybrid-kem",
+      "description": "PQ/T hybrid KEM combiners per draft-irtf-cfrg-concrete-hybrid-kems (CG framework): ML-KEM-768+X25519, ML-KEM-768+P-256, ML-KEM-1024+P-384, ML-KEM-1024+P-521, with threshold variants",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-hybrid-kem",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-hybrid-kem"
+    },
+    {
+      "name": "confium-tc",
+      "description": "Threshold cryptography primitives: session, coordinator, reshare, KEM, TCP server",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc"
+    },
+    {
+      "name": "confium-tc-bls",
+      "description": "Threshold BLS signature for cross-organization aggregation in Confium",
+      "pillar": "threshold",
+      "status": "research",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-bls",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-bls"
+    },
+    {
+      "name": "confium-tc-cmp20",
+      "description": "CMP20 threshold ECDSA over P-256, P-384 and P-521 for Confium",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-cmp20",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-cmp20"
+    },
+    {
+      "name": "confium-tc-core",
+      "description": "Core threshold cryptography session primitives — the minimal interface for scheme plugins",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-core",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-core"
+    },
+    {
+      "name": "confium-tc-ecdh",
+      "description": "Threshold ECDH — dealer sharing of a static private scalar and T-of-N Diffie-Hellman key agreement over X25519, X448, P-256, and P-384",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-ecdh",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-ecdh"
+    },
+    {
+      "name": "confium-tc-ecies-p256",
+      "description": "Threshold ECIES with ECDH and AES-256-GCM over P-256 for Confium",
+      "pillar": "threshold",
+      "status": "research",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-ecies-p256",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-ecies-p256"
+    },
+    {
+      "name": "confium-tc-elgamal-p256",
+      "description": "Threshold ElGamal encryption over P-256 for Confium",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-elgamal-p256",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-elgamal-p256"
+    },
+    {
+      "name": "confium-tc-fhe-bfv",
+      "description": "Threshold BFV fully homomorphic encryption for Confium",
+      "pillar": "threshold",
+      "status": "research",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-fhe-bfv",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-fhe-bfv"
+    },
+    {
+      "name": "confium-tc-frost-ed25519",
+      "description": "FROST threshold signature over Ed25519 for Confium",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-frost-ed25519",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-ed25519"
+    },
+    {
+      "name": "confium-tc-frost-ed448",
+      "description": "FROST threshold signature over Ed448 for Confium",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-frost-ed448",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-ed448"
+    },
+    {
+      "name": "confium-tc-frost-ml-dsa-65",
+      "description": "Threshold ML-DSA-65 (FIPS 204) research scheme for Confium — façade over the parameterised confium-tc-ml-dsa core",
+      "pillar": "threshold",
+      "status": "research",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-frost-ml-dsa-65",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-ml-dsa-65"
+    },
+    {
+      "name": "confium-tc-frost-ml-dsa-87",
+      "description": "Threshold ML-DSA-87 (FIPS 204) research scheme for Confium — re-export of the parameterised confium-tc-ml-dsa core",
+      "pillar": "threshold",
+      "status": "research",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-frost-ml-dsa-87",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-ml-dsa-87"
+    },
+    {
+      "name": "confium-tc-frost-p256",
+      "description": "FROST threshold signature with real Shamir and ECDSA over P-256",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-frost-p256",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-p256"
+    },
+    {
+      "name": "confium-tc-gg18",
+      "description": "GG18 threshold ECDSA for Confium",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-gg18",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-gg18"
+    },
+    {
+      "name": "confium-tc-keys",
+      "description": "Key lifecycle, HSM protection, production hardening for threshold keys",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-keys",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-keys"
+    },
+    {
+      "name": "confium-tc-mayo",
+      "description": "Threshold MAYO (NIST Round 3 multivariate signatures, ePrint 2026/710) — pure-Rust research prototype",
+      "pillar": "threshold",
+      "status": "research",
+      "published": false,
+      "docs": "https://github.com/confium/confium/tree/main/crates/confium-tc-mayo",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-mayo"
+    },
+    {
+      "name": "confium-tc-ml-dsa",
+      "description": "Threshold ML-DSA (FIPS 204) — dealer sharing and T-of-N aggregation over ML-DSA-44/65/87 for Confium",
+      "pillar": "threshold",
+      "status": "research",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-ml-dsa",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-ml-dsa"
+    },
+    {
+      "name": "confium-tc-ml-kem",
+      "description": "Threshold ML-KEM (FIPS 203) — dealer sharing of the decapsulation seed and T-of-N controlled decapsulation for ML-KEM-512/768/1024",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-ml-kem",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-ml-kem"
+    },
+    {
+      "name": "confium-tc-rsa",
+      "description": "Shoup threshold RSA (2048/3072/4096) with dealer-based sharing for Confium",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-rsa",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-rsa"
+    },
+    {
+      "name": "confium-tc-slh-dsa",
+      "description": "Threshold SLH-DSA (FIPS 205) research prototype — dealer sharing of the signing seed and T-of-N controlled signing for all twelve FIPS 205 parameter sets",
+      "pillar": "threshold",
+      "status": "research",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-slh-dsa",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-slh-dsa"
+    },
+    {
+      "name": "confium-attributes",
+      "description": "Attribute-based threshold party selection with predicate DSL for Confium",
+      "pillar": "crypto",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-attributes",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-attributes"
+    },
+    {
+      "name": "confium-bp512",
+      "description": "brainpoolP512r1 (RFC 5639) prime-order elliptic curve for Confium",
+      "pillar": "crypto",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-bp512",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-bp512"
+    },
+    {
+      "name": "confium-composite",
+      "description": "Composite multi-algorithm signature aggregation for PQ migration in Confium",
+      "pillar": "crypto",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-composite",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-composite"
+    },
+    {
+      "name": "confium-composite-threshold",
+      "description": "RFC 9980 composite threshold signatures (ML-DSA-87+Ed448) — assemble, split, and verify threshold-generated component signatures for Confium",
+      "pillar": "crypto",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-composite-threshold",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-composite-threshold"
+    },
+    {
+      "name": "confium-crypto-vss",
+      "description": "Verifiable secret sharing, Paillier, Schnorr proofs, and NIZK primitives",
+      "pillar": "crypto",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-crypto-vss",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-crypto-vss"
+    },
+    {
+      "name": "confium-crypto-zk",
+      "description": "Zero-knowledge proof systems: set membership, signature possession, accumulators",
+      "pillar": "crypto",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-crypto-zk",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-crypto-zk"
+    },
+    {
+      "name": "confium-privacy",
+      "description": "Privacy-preserving crypto: MPC, PSI, PIR, differential privacy, ring signatures",
+      "pillar": "crypto",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-privacy",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-privacy"
+    },
+    {
+      "name": "confium-ring",
+      "description": "Threshold ring signatures for anonymous signing in Confium",
+      "pillar": "crypto",
+      "status": "research",
+      "published": true,
+      "docs": "https://docs.rs/confium-ring",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-ring"
+    },
+    {
+      "name": "confium-verify-pqc",
+      "description": "Verify-only support for NIST on-ramp Round 3 PQC signature candidates (FAEST, MAYO, SQIsign)",
+      "pillar": "crypto",
+      "status": "research",
+      "published": false,
+      "docs": "https://github.com/confium/confium/tree/main/crates/confium-verify-pqc",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-verify-pqc"
+    },
+    {
+      "name": "confium-cbom",
+      "description": "CycloneDX 1.6 CBOM scanner: cryptographic algorithm inventory for Rust source trees",
+      "pillar": "pki",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-cbom",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-cbom"
+    },
+    {
+      "name": "confium-pki",
+      "description": "X.509 cert, scoped delegation, CMS, and XMLDSig for Confium",
+      "pillar": "pki",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-pki",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-pki"
+    },
+    {
+      "name": "confium-pki-tc",
+      "description": "Threshold PKI integration: CT log, OCSP, ACME, attribute-based encryption",
+      "pillar": "pki",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-pki-tc",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-pki-tc"
+    },
+    {
+      "name": "confium-log-monitor",
+      "description": "Third-party monitor for Confium transparency logs — detects fork attempts and consistency violations",
+      "pillar": "transparency",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-log-monitor",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-log-monitor"
+    },
+    {
+      "name": "confium-log-server",
+      "description": "Public transparency log server for Confium (log.confium.org reference implementation)",
+      "pillar": "transparency",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-log-server",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-log-server"
+    },
+    {
+      "name": "confium-publish",
+      "description": "Author tool for publishing Confium plugins to the registry",
+      "pillar": "transparency",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-publish",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-publish"
+    },
+    {
+      "name": "confium-registry",
+      "description": "Client for the Confium static-site plugin catalog",
+      "pillar": "transparency",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-registry",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-registry"
+    },
+    {
+      "name": "confium-transparency",
+      "description": "Append-only Merkle tree transparency log with OTS anchoring and ERS archival",
+      "pillar": "transparency",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-transparency",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-transparency"
+    },
+    {
+      "name": "confium-net",
+      "description": "Network transport abstraction for Confium multi-party protocols",
+      "pillar": "network",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-net",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-net"
+    },
+    {
+      "name": "confium-net-noise",
+      "description": "Noise_XX encrypted transport for Confium coordinator sessions",
+      "pillar": "network",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-net-noise",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-net-noise"
+    },
+    {
+      "name": "confium-net-quic",
+      "description": "QUIC transport for Confium multi-party threshold protocols",
+      "pillar": "network",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-net-quic",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-net-quic"
+    },
+    {
+      "name": "confium-net-tcp",
+      "description": "TCP transport for Confium multi-party threshold protocols",
+      "pillar": "network",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-net-tcp",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-net-tcp"
+    },
+    {
+      "name": "confium-net-ws",
+      "description": "WebSocket transport for Confium multi-party threshold protocols",
+      "pillar": "network",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-net-ws",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-net-ws"
+    },
+    {
+      "name": "confium-store",
+      "description": "Compartmentalized key and secret persistence for Confium",
+      "pillar": "storage",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-store",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-store"
+    },
+    {
+      "name": "confium-store-cloud",
+      "description": "AWS, GCP, and Azure cloud KMS storage backend for Confium",
+      "pillar": "storage",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-store-cloud",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-store-cloud"
+    },
+    {
+      "name": "confium-store-openpgp-card",
+      "description": "OpenPGP card backend (YubiKey, Nitrokey) for Confium store",
+      "pillar": "storage",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-store-openpgp-card",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-store-openpgp-card"
+    },
+    {
+      "name": "confium-store-pkcs11",
+      "description": "PKCS#11 v3.0 wrapping backend for Confium key storage",
+      "pillar": "storage",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-store-pkcs11",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-store-pkcs11"
+    },
+    {
+      "name": "confium-store-tpm",
+      "description": "TPM 2.0 sealed storage backend for Confium",
+      "pillar": "storage",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-store-tpm",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-store-tpm"
+    },
+    {
+      "name": "confium-jce-provider",
+      "description": "Java Cryptography Extension provider for Confium threshold signing",
+      "pillar": "adapters",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-jce-provider",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-jce-provider"
+    },
+    {
+      "name": "confium-openssl-provider",
+      "description": "OpenSSL 3.0 provider using Confium for threshold signing",
+      "pillar": "adapters",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-openssl-provider",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-openssl-provider"
+    },
+    {
+      "name": "confium-pkcs11-server",
+      "description": "PKCS#11 v3.0 server dispatching to Confium threshold protocol",
+      "pillar": "adapters",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-pkcs11-server",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-pkcs11-server"
+    },
+    {
+      "name": "confium-tls-signer",
+      "description": "TLS 1.3 signature callback, ML-DSA signature schemes (mldsa44/65/87), and ML-KEM hybrid key exchange (ecdhe-mlkem) via Confium threshold",
+      "pillar": "adapters",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tls-signer",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tls-signer"
+    },
+    {
+      "name": "confium-coordinator",
+      "description": "Distributed threshold signing coordinator: session orchestration, rate limiting, policy, metrics",
+      "pillar": "services",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-coordinator",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-coordinator"
+    },
+    {
+      "name": "confium-observability",
+      "description": "Enterprise observability: structured logging, trace correlation, metrics, syslog",
+      "pillar": "services",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-observability",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-observability"
+    },
+    {
+      "name": "confium-oidc",
+      "description": "OIDC token verifier for Confium's keyless threshold mode (Mode 4)",
+      "pillar": "services",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-oidc",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-oidc"
+    },
+    {
+      "name": "confium-signerd",
+      "description": "Distributed threshold signing daemon — connects to coordinator and responds to signing requests",
+      "pillar": "services",
+      "status": "production",
+      "published": false,
+      "docs": "https://github.com/confium/confium/tree/main/crates/confium-signerd",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-signerd"
+    },
+    {
+      "name": "confium-verify-server",
+      "description": "HTTP service for verifying threshold signatures and transparency proofs",
+      "pillar": "services",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-verify-server",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-verify-server"
+    },
+    {
+      "name": "confium-keyless",
+      "description": "Confium Keyless product facade — OIDC-based keyless threshold signing",
+      "pillar": "products",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-keyless",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-keyless"
+    },
+    {
+      "name": "confium-signatif",
+      "description": "SIGNATIF framework implementation layer for Confium: trust graph, co-signed artifacts, verification pipeline, coverage reports",
+      "pillar": "products",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-signatif",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-signatif"
+    },
+    {
+      "name": "confium-threshold",
+      "description": "Confium Threshold product facade — T-of-N distributed signing (CMP20, GG18, FROST)",
+      "pillar": "products",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-threshold",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-threshold"
+    },
+    {
+      "name": "confium-verify",
+      "description": "Confium Verify product facade — multi-language verification of signatures, proofs, certs",
+      "pillar": "products",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-verify",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-verify"
+    },
+    {
+      "name": "confium-cli",
+      "description": "Command-line interface for the Confium threshold cryptography framework",
+      "pillar": "surfaces",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-cli",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-cli"
+    },
+    {
+      "name": "confium-daemon",
+      "description": "JSON-RPC daemon for the Confium threshold cryptography framework",
+      "pillar": "surfaces",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-daemon",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-daemon"
+    },
+    {
+      "name": "confium-node",
+      "description": "Node.js bindings for the Confium threshold cryptography framework",
+      "pillar": "surfaces",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-node",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-node"
+    },
+    {
+      "name": "confium-wasm",
+      "description": "Browser/Node.js verifier package for Confium — composite signatures, transparency proofs, certificate validation. WASM-bindgen surface; verifier-only by design.",
+      "pillar": "surfaces",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-wasm",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-wasm"
+    },
+    {
+      "name": "confium-ceremony",
+      "description": "Auditable dealer ceremony transcripts, destruction attestations, and committee rotation for Confium threshold schemes",
+      "pillar": "ops",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-ceremony",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-ceremony"
+    },
+    {
+      "name": "confium-deployment",
+      "description": "Deployment manifest schema and actor identity management for Confium",
+      "pillar": "ops",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-deployment",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-deployment"
+    },
+    {
+      "name": "confium-operator",
+      "description": "Kubernetes operator for Confium threshold signing ceremonies",
+      "pillar": "ops",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-operator",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-operator"
+    },
+    {
+      "name": "confium-patterns",
+      "description": "Threshold crypto deployment patterns: key escrow and revocation service",
+      "pillar": "ops",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-patterns",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-patterns"
+    },
+    {
+      "name": "confium-acvp",
+      "description": "ACVP conformance vectors for confium's PQC implementations",
+      "pillar": "quality",
+      "status": "production",
+      "published": false,
+      "docs": "https://github.com/confium/confium/tree/main/crates/confium-acvp",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-acvp"
+    },
+    {
+      "name": "confium-benchmarks",
+      "description": "criterion benches for the confium hot paths",
+      "pillar": "quality",
+      "status": "production",
+      "published": false,
+      "docs": "https://github.com/confium/confium/tree/main/crates/confium-benchmarks",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-benchmarks"
+    },
+    {
+      "name": "confium-conformance",
+      "description": "Cross-language conformance corpus for Confium bindings — versioned fixtures every binding must replay",
+      "pillar": "quality",
+      "status": "production",
+      "published": false,
+      "docs": "https://github.com/confium/confium/tree/main/crates/confium-conformance",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-conformance"
+    },
+    {
+      "name": "confium-examples",
+      "description": "Runnable example binaries demonstrating Confium threshold cryptography",
+      "pillar": "quality",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-examples",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-examples"
+    },
+    {
+      "name": "confium-fuzz",
+      "description": "Fuzzing targets for confium security-critical surfaces",
+      "pillar": "quality",
+      "status": "production",
+      "published": false,
+      "docs": "https://github.com/confium/confium/tree/main/crates/confium-fuzz",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-fuzz"
+    },
+    {
+      "name": "confium-it",
+      "description": "Cross-crate integration tests for Confium — unpublished by design",
+      "pillar": "quality",
+      "status": "production",
+      "published": false,
+      "docs": "https://github.com/confium/confium/tree/main/crates/confium-it",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-it"
+    },
+    {
+      "name": "confium-test-harness",
+      "description": "NIST MPTS evaluation harness for Confium threshold schemes",
+      "pillar": "quality",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-test-harness",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-test-harness"
+    }
+  ]
+}

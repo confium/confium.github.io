@@ -1,0 +1,68 @@
+---
+title: "Verification mechanics"
+description: "How Confium verifies a trusted artifact end to end: the SIGNATIF verification pipeline, trust graph, co-signature blocks, revocation, and the Fleet/VerifyOptions/Verdict interface."
+audience: developer
+order: 3
+group: architecture
+---
+
+# Verification mechanics
+
+Confium implements the **SIGNATIF** framework — Sealed Interoperable Graduated Non-repudiable Anchored Trust Infrastructure Framework — in `confium-signatif`. The framework defines what a trusted artifact is; Confium supplies the cryptographic substrate and the verification pipeline.
+
+## The verification entry point
+
+`confium_signatif::verify` is the single deep verification interface every surface uses (Rust, WASM, HTTP, CLI, Python):
+
+```rust
+use confium_signatif::verify::{verify_trusted_artifact, VerifyOptions};
+
+let verdict = verify_trusted_artifact(&artifact, &bundle, &graph, &registry, &options)?;
+assert!(verdict.accept);
+```
+
+The inputs are the artifact, a trust-anchor bundle, the trust graph, the scheme registry, and `VerifyOptions`:
+
+| Type | Role |
+| --- | --- |
+| `TrustedArtifact` | A canonical payload hash plus one or more dimension-tagged `CoSignatureBlock`s — the things signers actually signed. |
+| `TrustAnchorBundle` | Signed, versioned anchor material: the `AnchorRoot`s an approval chain must descend from. |
+| `TrustGraph` | The delegation DAG. Path-finding collects every valid verification path from a trust anchor to a co-signer. |
+| `Registry` | The five scheme-maintained registries (algorithms, conditions, and friends). |
+| `VerifyOptions` | Policy knobs: transparency inputs, accepted labels, and related acceptance settings. |
+| `Verdict` | The result: `accept` plus the coverage report and classification that justify it. |
+
+`Fleet` selects which signature algorithms the verifier checks (Ed25519 for the browser profile, ECDSA-P256, and — behind the `pqc` feature — ML-DSA-44/65/87 and SLH-DSA-SHAKE-128s over their standard encodings). Without the feature the PQC entries exist on the wire but refuse explicitly with `UnsupportedAlgorithm` — never a silent skip.
+
+## What the pipeline checks
+
+1. **Payload integrity** — the canonical payload hash matches the co-signature blocks (JCS / COSE / JWS encodings are first-class modules).
+2. **Signature validity** — each co-signature block is checked with the `Fleet` algorithm the scheme selects.
+3. **Trust paths** — the trust graph yields a valid path from an anchor root to the signer; the scope lattice (`scope`) narrows monotonically along the path.
+4. **Coverage & classification** — the ordered hard/soft check pipeline (`pipeline`) produces a `CoverageReport`; an `AcceptancePolicy` classifies the artifact.
+5. **Revocation** — signed CRLs, hash bindings and transitive propagation (`revocation`). The current `verify_trusted_artifact` path wires `NoRevocations`; schemes needing a CRL view assemble the `Pipeline` directly with a `CrlView`.
+6. **Transparency inputs** — optional inclusion proofs feed the same pipeline when enabled in `VerifyOptions`.
+
+All verification is **offline-capable** against a trust-anchor bundle — no network call is required to decide a verdict.
+
+## Trust graph, scope and revocation
+
+- **Trust graph** (`graph`) — a DAG of `AuthorityNode`s; path-finding enumerates every valid delegation path rather than stopping at the first.
+- **Scope lattice** (`scope`) — multi-dimensional scopes with monotonic narrowing: a delegation may only narrow the scopes it inherits.
+- **Revocation** (`revocation`) — signed CRLs + hash bindings + transitive propagation; revocation status is part of the coverage report.
+- **Ceremony** (`ceremony`) — verifiable ceremony transcripts and their audit.
+- **Multilog / discovery** — multi-log consistency inputs and discovery of anchors.
+
+## Surfaces
+
+| Surface | Entry |
+| --- | --- |
+| Rust | `confium_signatif::verify`, `confium-verify`, `confium-verify-pqc` |
+| HTTP | `confium-verify-server` |
+| Browser / Node | `@confium/confium-wasm` (`./signatif` subpath export) |
+| Python | `confium` wheel (`confium.signatif`) |
+| Ruby | `confium` gem (`Confium::Signatif`) |
+
+Every surface is checked against the shared **conformance corpus** — 28 cases covering CMP20-ECDSA over P-256/P-384/P-521/brainpoolP512r1 and threshold ML-DSA-44/65/87.
+
+See also: [Transparency log mechanics](/docs/mechanics/transparency/), [Verify product](/verify/), [Verify API](/docs/rust-api/).

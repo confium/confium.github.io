@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/astro/PageHero.astro';
+import { bindings } from '../../data/ecosystem';
+import versions from '../../data/versions.json';
+
+const versionsByKey = versions as Record<string, string>;
+
+function versionFor(binding: (typeof bindings)[number]): string {
+  if (binding.versionKey) return versionsByKey[binding.versionKey] ?? '—';
+  if (binding.registry === 'npm') return 'workspace version at publish';
+  return '—';
+}
+---
+
+<BaseLayout
+  title="Bindings"
+  description="The Confium language bindings map — which repository owns which package, the version law, install commands, and version sources."
+>
+  <PageHero
+    eyebrow="Ecosystem · Bindings"
+    title="Language bindings map"
+    description="Which repository owns which package, how versions are numbered, and how to install each binding."
+  />
+
+  <div class="mx-auto w-full max-w-6xl px-6 py-12 md:py-16">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b border-line">
+            <th class="py-2 pr-4 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Language</th>
+            <th class="py-2 pr-4 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Package</th>
+            <th class="py-2 pr-4 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Registry</th>
+            <th class="py-2 pr-4 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Install</th>
+            <th class="py-2 pr-4 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Version</th>
+            <th class="py-2 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Owns it</th>
+          </tr>
+        </thead>
+        <tbody>
+          {bindings.map((b) => (
+            <tr class="border-b border-line/60 align-top">
+              <td class="py-3 pr-4 whitespace-nowrap font-medium">{b.language}</td>
+              <td class="py-3 pr-4 font-mono text-xs whitespace-nowrap">
+                <a href={b.url} class="text-accent hover:underline">{b.pkg}</a>
+              </td>
+              <td class="py-3 pr-4 whitespace-nowrap">{b.registry}</td>
+              <td class="py-3 pr-4 font-mono text-xs whitespace-nowrap">{b.install}</td>
+              <td class="py-3 pr-4 font-mono text-xs whitespace-nowrap">{versionFor(b)}</td>
+              <td class="py-3 font-mono text-xs whitespace-nowrap">
+                <a href={b.repoUrl} class="text-muted hover:text-accent">{b.repo}</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <section class="mt-12 max-w-3xl">
+      <h2 class="font-sans text-2xl font-bold">Version law</h2>
+      <p class="mt-2 text-sm text-muted">
+        Confium uses one version scheme, <span class="font-mono">{'{enginesemver}.{runtimever}'}</span>:
+      </p>
+      <ul class="mt-3 list-disc pl-6 space-y-1 text-sm text-muted">
+        <li>
+          <strong>Four-slot registries</strong> (PyPI, RubyGems) carry the engine semver plus a runtime version
+          slot, e.g. <span class="font-mono">0.10.12.0</span>.
+        </li>
+        <li>
+          <strong>Three-slot registries</strong> (npm) carry the workspace version verbatim, e.g.
+          <span class="font-mono">{versions.engine}</span>.
+        </li>
+        <li>
+          <strong>crates.io</strong> carries the workspace version — <span class="font-mono">{versions.engine}</span>
+          {' '}today.
+        </li>
+      </ul>
+      <p class="mt-3 text-sm text-muted">
+        The version column is generated from the workspace manifests
+        (<span class="font-mono">scripts/gen-site-data.mjs</span> → <span class="font-mono">src/data/versions.json</span>,
+        CI-gated by <span class="font-mono">scripts/check-site-data.mjs</span>): engine
+        <span class="font-mono"> {versions.engine}</span>, PyPI <span class="font-mono">{versions.pypi}</span>,
+        RubyGems <span class="font-mono">{versions.rubygems}</span>. The npm packages take the engine version at
+        publish time; the registry page is authoritative for the latest published version.
+      </p>
+    </section>
+
+    <section class="mt-10 max-w-3xl">
+      <h2 class="font-sans text-2xl font-bold">Repository ownership</h2>
+      <ul class="mt-3 space-y-2 text-sm text-muted">
+        <li>
+          <strong>Rust workspace + Python + Node + Go + Terraform provider</strong> live in
+          <a class="text-accent hover:underline" href="https://github.com/confium/confium">confium/confium</a>
+          (crates/confium-python, crates/confium-node, crates/confium-go, crates/confium-terraform-provider).
+        </li>
+        <li>
+          <strong>Ruby gem</strong> lives in
+          <a class="text-accent hover:underline" href="https://github.com/confium/confium-ruby">confium/confium-ruby</a>.
+        </li>
+        <li>
+          <strong>@confium/confium-wasm</strong> JavaScript/TypeScript is canonical in
+          <a class="text-accent hover:underline" href="https://github.com/confium/confium-ts">confium/confium-ts</a>
+          (its wasm/ tree is overlaid onto the engine’s crates/confium-wasm at build time).
+        </li>
+      </ul>
+      <p class="mt-4 text-sm">
+        <a href="/ecosystem/" class="text-accent hover:underline">← Back to the ecosystem map</a>
+      </p>
+    </section>
+  </div>
+</BaseLayout>

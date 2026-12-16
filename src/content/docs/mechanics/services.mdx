@@ -1,0 +1,55 @@
+---
+title: "Services mechanics"
+description: "The long-running Confium services: coordinator and signerd over Noise_XX, the transparency log stack, the verification server, and the plugin registry publishing model."
+audience: developer
+order: 19
+group: architecture
+---
+
+# Services mechanics
+
+Around the engine and the scheme crates, Confium ships the long-running pieces needed to operate threshold cryptography.
+
+## Coordinator and signerd
+
+| Crate | Role |
+| --- | --- |
+| `confium-coordinator` | Session orchestration: tracks sessions and rounds, enforces policy and rate limits, exposes metrics. |
+| `confium-signerd` | The signing daemon: connects to the coordinator, holds a party's share, and answers signing requests. |
+| `confium-net-noise` | Noise_XX encrypted transport between coordinator and signerd sessions. |
+| `confium-observability` | Structured logging, trace correlation, metrics. |
+
+Flow: the coordinator opens a session for a quorum of signerd instances, drives the rounds through the encrypted transport, and returns the aggregated result. Deployments: the Homebrew formula (`confium-signerd`), the container image, and the Kubernetes operator (`confium-operator`).
+
+## Transparency log stack
+
+| Crate | Role |
+| --- | --- |
+| `confium-log-server` | HTTP log server — append, lookup, proof endpoints (the reference implementation). |
+| `confium-log-edge` | Cloudflare Workers + D1 + Durable Objects variant. |
+| `confium-log-monitor` | Independent monitor detecting fork attempts, bad proofs and tree-size regression. |
+
+The hosted `log.confium.org` endpoint is **not yet deployed**; run the reference server yourself. See [transparency log mechanics](/docs/mechanics/transparency/) for the tree, proofs, OTS anchoring and witnesses.
+
+## Verification server
+
+`confium-verify-server` exposes the verification pipeline over HTTP: verify threshold signatures and transparency proofs without embedding the library.
+
+## Plugin registry publishing
+
+The registry is a static site (`sites/registry/`) with publisher-signed manifests and a trust-root model:
+
+1. An author runs `confium-publish` to sign a plugin manifest with their publisher key.
+2. The manifest and signature are published to the static catalog.
+3. Clients (`confium-registry`, the CLI) fetch the catalog and verify the manifest against the configured trust roots and publisher keys before installing.
+
+The hosted `registry.confium.org` endpoint is **not yet deployed** — the catalog source is in `sites/registry/`. See [Plugins](/plugins/) and the [CLI reference](/docs/cli/).
+
+## Orchestration and deployment
+
+- `confium-operator` — Kubernetes operator for signing ceremonies.
+- `confium-terraform-provider` + `terraform-confium` — Terraform provider and modules.
+- `confium-deployment` — deployment manifest schema and actor identity.
+- `confium-verify` — the verification facade used by services.
+
+See also: [Deployment](/docs/deployment/), [Architecture](/docs/architecture/), [Coordinator/signerd quickstart](/docs/quickstart/).
