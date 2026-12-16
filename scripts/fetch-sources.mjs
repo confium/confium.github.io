@@ -40,6 +40,10 @@ const SPECS_REPO = 'https://github.com/confium/specs.git';
 const SPECS_REF = process.env.CONFIUM_SPECS_REF || 'main';
 const CONFORMANCE_REPO = 'https://github.com/confium/confium.git';
 const CONFORMANCE_REF = process.env.CONFIUM_CONFORMANCE_REF || 'main';
+const WORKSPACE_REPO = 'https://github.com/confium/confium.git';
+const WORKSPACE_REF = process.env.CONFIUM_WORKSPACE_REF || 'main';
+const RUBY_REPO = 'https://github.com/confium/confium-ruby.git';
+const RUBY_REF = process.env.CONFIUM_RUBY_REF || 'main';
 
 const REFRESH = process.env.CONFIUM_REFRESH_SOURCES === '1';
 
@@ -52,8 +56,10 @@ const stats = { vendors: 0, rewritten: 0, sanitized: 0, specsConverted: 0, specs
  * @param {string} ref
  * @param {string} targetDir
  * @param {string[]} sparsePaths
+ * @param {{ noCone?: boolean }} [options] - noCone: file/glob patterns
+ *   (e.g. `crates/<crate>/Cargo.toml`) instead of cone-mode directories
  */
-function sparseClone(repo, ref, targetDir, sparsePaths) {
+function sparseClone(repo, ref, targetDir, sparsePaths, { noCone = false } = {}) {
   mkdirSync(VENDOR, { recursive: true });
   if (existsSync(targetDir)) {
     if (!REFRESH) {
@@ -77,7 +83,8 @@ function sparseClone(repo, ref, targetDir, sparsePaths) {
       `git clone --depth 1 --filter=blob:none --sparse --branch ${ref} ${repo} ${targetDir}`,
       { stdio: 'inherit', cwd: VENDOR },
     );
-    execSync(`git sparse-checkout set ${sparsePaths.join(' ')}`, {
+    const patterns = sparsePaths.map((p) => `'${p.replace(/'/g, "'\\''")}'`).join(' ');
+    execSync(`git sparse-checkout set ${noCone ? '--no-cone ' : ''}${patterns}`, {
       stdio: 'inherit',
       cwd: targetDir,
     });
@@ -299,13 +306,33 @@ function fetchConformanceCorpus() {
   console.log(`[fetch-sources] copied ${fixtures.length} conformance fixtures to public/conformance`);
 }
 
+/**
+ * Workspace manifests for the generated crate catalogue and versions
+ * table (scripts/gen-site-data.mjs): the root Cargo.toml, every crate
+ * Cargo.toml, the Python pyproject and the Ruby version file — no
+ * crate sources — via a no-cone sparse checkout of the manifests only.
+ */
+function fetchWorkspace() {
+  sparseClone(
+    WORKSPACE_REPO,
+    WORKSPACE_REF,
+    join(VENDOR, 'confium-workspace'),
+    ['Cargo.toml', 'crates/*/Cargo.toml', 'crates/confium-python/pyproject.toml'],
+    { noCone: true },
+  );
+  sparseClone(RUBY_REPO, RUBY_REF, join(VENDOR, 'confium-ruby'), ['lib/confium/version.rb'], {
+    noCone: true,
+  });
+}
+
 console.log('[fetch-sources] starting');
-// Optional scope arg ("software", "specs", or "conformance") so CI can pull
-// just the corpus a test suite needs.
+// Optional scope arg ("software", "specs", "conformance" or "workspace") so
+// CI can pull just the corpus a test suite needs.
 const scope = process.argv[2];
 if (!scope || scope === 'software') fetchSoftwareDocs();
 if (!scope || scope === 'specs') fetchSpecs();
 if (!scope || scope === 'conformance') fetchConformanceCorpus();
+if (!scope || scope === 'workspace') fetchWorkspace();
 console.log(
   `[fetch-sources] done — ${stats.vendors} docs vendors, ` +
   `${stats.rewritten} files rewritten, ${stats.sanitized} sanitized, ` +

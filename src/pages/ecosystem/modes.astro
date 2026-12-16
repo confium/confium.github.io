@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/astro/PageHero.astro';
+import { deploymentModes } from '../../data/ecosystem';
+---
+
+<BaseLayout
+  title="Deployment modes"
+  description="The four Confium deployment modes — peer-to-peer threshold cryptography, PKI replacement, threshold certificate PKI, and keyless — mapped to the crates and docs that implement each."
+>
+  <PageHero
+    eyebrow="Ecosystem · Modes"
+    title="Four deployment modes"
+    description="Confium composes the same foundations into four deployment shapes. Here is what each one is, which crates implement it, and where to read the details."
+  />
+
+  <div class="mx-auto w-full max-w-5xl px-6 py-12 md:py-16">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b border-line">
+            <th class="py-2 pr-4 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Mode</th>
+            <th class="py-2 pr-4 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Shape</th>
+            <th class="py-2 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Entry point</th>
+          </tr>
+        </thead>
+        <tbody>
+          {deploymentModes.map((m) => (
+            <tr class="border-b border-line/60 align-top">
+              <td class="py-3 pr-4 whitespace-nowrap font-mono text-xs font-semibold">
+                <a href={`#mode-${m.number}`} class="text-accent hover:underline">Mode {m.number}</a>
+              </td>
+              <td class="py-3 pr-4">{m.name}</td>
+              <td class="py-3 font-mono text-xs text-muted">{m.crates.slice(0, 3).join(', ')} …</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-12 space-y-12">
+      {deploymentModes.map((m) => (
+        <section id={`mode-${m.number}`} class="scroll-mt-28 card p-6">
+          <p class="mono-label">Mode {m.number}</p>
+          <h2 class="mt-1 font-sans text-2xl font-bold">{m.name}</h2>
+          <p class="mt-1 text-muted">{m.tagline}</p>
+          <p class="mt-4 text-sm leading-relaxed text-muted max-w-3xl">{m.summary}</p>
+
+          <div class="mt-5">
+            <p class="font-mono text-[0.7rem] uppercase tracking-wider text-faint mb-2">Crates</p>
+            <div class="flex flex-wrap gap-1.5">
+              {m.crates.map((c) => (
+                <a href={`/ecosystem/crates/#${c}`} class="font-mono text-xs px-2 py-1 rounded border border-line bg-surface text-muted hover:border-accent hover:text-accent">{c}</a>
+              ))}
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <p class="font-mono text-[0.7rem] uppercase tracking-wider text-faint mb-2">Read next</p>
+            <ul class="space-y-1 text-sm">
+              {m.docs.map((d) => (
+                <li>
+                  <a href={d.href} class="text-accent hover:underline">{d.label} →</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

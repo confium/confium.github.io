@@ -1,0 +1,217 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/astro/PageHero.astro';
+import Reveal from '../../components/vue/Reveal.vue';
+import {
+  repositories,
+  registryPackages,
+  services,
+  deploymentModes,
+} from '../../data/ecosystem';
+import catalog from '../../data/crates.json';
+import versions from '../../data/versions.json';
+
+const stats = [
+  { label: 'Workspace crates', value: String(catalog.crates.length), href: '/ecosystem/crates/' },
+  { label: 'Deployment modes', value: String(deploymentModes.length), href: '/ecosystem/modes/' },
+  { label: 'Repositories', value: String(repositories.length), href: '#repositories' },
+  { label: 'Engine version', value: versions.engine, href: '/ecosystem/bindings/' },
+];
+
+const mechanics = [
+  { title: 'Threshold signing', href: '/docs/mechanics/threshold-signing/', blurb: 'Session lifecycle, share format, round structure and dealer-less DKG.' },
+  { title: 'Verification', href: '/docs/mechanics/verification/', blurb: 'The SIGNATIF verification pipeline, trust graph and revocation.' },
+  { title: 'Transparency logs', href: '/docs/mechanics/transparency/', blurb: 'RFC 6962 trees, inclusion/consistency proofs, anchoring and monitors.' },
+  { title: 'PKI & adapters', href: '/docs/mechanics/pki/', blurb: 'Threshold certificate issuance, delegation and the four drop-in adapters.' },
+  { title: 'Keyless / OIDC', href: '/docs/mechanics/keyless/', blurb: 'From an OIDC token to an ephemeral, identity-bound threshold certificate.' },
+  { title: 'Engine & plugins', href: '/docs/mechanics/engine/', blurb: 'The interface registry, plugin loading, sandboxes and stores.' },
+  { title: 'Services', href: '/docs/mechanics/services/', blurb: 'Coordinator ↔ signerd, the log stack and registry publishing.' },
+];
+---
+
+<BaseLayout
+  title="Ecosystem"
+  description="The full Confium ecosystem: repositories, published packages, services, the generated crate catalogue and the four deployment modes."
+>
+  <PageHero
+    eyebrow="Ecosystem"
+    title="The whole Confium ecosystem"
+    description="Every repository, package and service that makes up Confium — and where each piece of the stack lives."
+  />
+
+  <div class="mx-auto w-full max-w-6xl px-6 py-12 md:py-16 space-y-16">
+    <!-- At a glance -->
+    <section>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {stats.map((s) => (
+          <a href={s.href} class="card p-5 block hover:border-accent transition-colors">
+            <p class="font-mono text-[0.7rem] uppercase tracking-wider text-faint">{s.label}</p>
+            <p class="mt-2 font-sans text-3xl font-bold">{s.value}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Repositories -->
+    <section id="repositories">
+      <p class="mono-label">Source</p>
+      <h2 class="mt-2 font-sans text-2xl font-bold">Repositories</h2>
+      <p class="mt-1 text-sm text-muted max-w-2xl">
+        Confium is a set of focused repositories under the <span class="font-mono">confium</span> organization.
+        The Rust workspace is the source of truth; the sibling repos hold bindings, specs, packaging and this site.
+      </p>
+      <div class="mt-6 grid md:grid-cols-2 gap-4">
+        {repositories.map((r, i) => (
+          <Reveal delayMs={i * 30}>
+            <div class="card p-5 h-full">
+              <div class="flex items-baseline justify-between gap-3">
+                <h3 class="font-mono text-base font-bold">
+                  <a href={r.url} class="hover:text-accent">{r.name}</a>
+                </h3>
+                <span class="font-mono text-xs text-faint">{r.role}</span>
+              </div>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{r.detail}</p>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+
+    <!-- Published packages -->
+    <section id="packages">
+      <p class="mono-label">Registries</p>
+      <h2 class="mt-2 font-sans text-2xl font-bold">Published packages</h2>
+      <p class="mt-1 text-sm text-muted max-w-2xl">
+        Every binding ships through its native registry. The see-all table with versions and install commands is on the
+        <a href="/ecosystem/bindings/" class="text-accent hover:underline">bindings page</a>.
+      </p>
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left border-b border-line">
+              <th class="py-2 pr-4 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Registry</th>
+              <th class="py-2 pr-4 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Package</th>
+              <th class="py-2 pr-4 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Install</th>
+              <th class="py-2 font-mono text-[0.7rem] uppercase tracking-wider text-faint">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {registryPackages.map((p) => (
+              <tr class="border-b border-line/60 align-top">
+                <td class="py-3 pr-4 whitespace-nowrap font-medium">{p.registry}</td>
+                <td class="py-3 pr-4 font-mono text-xs whitespace-nowrap">
+                  <a href={p.url} class="text-accent hover:underline">{p.pkg}</a>
+                </td>
+                <td class="py-3 pr-4 font-mono text-xs whitespace-nowrap">{p.install}</td>
+                <td class="py-3 text-muted">{p.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services">
+      <p class="mono-label">Long-running pieces</p>
+      <h2 class="mt-2 font-sans text-2xl font-bold">Services</h2>
+      <p class="mt-1 text-sm text-muted max-w-2xl">
+        The services that run alongside the engine. The hosted <span class="font-mono">log.confium.org</span> and
+        <span class="font-mono">registry.confium.org</span> endpoints are not yet deployed — the crates are the
+        reference implementations and can be run by anyone.
+      </p>
+      <div class="mt-6 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {services.map((s, i) => (
+          <Reveal delayMs={i * 25}>
+            <div class="card p-5 h-full">
+              <h3 class="font-sans text-base font-bold">{s.name}</h3>
+              <p class="mt-1 font-mono text-xs text-accent">
+                <a href={`/ecosystem/crates/#${s.crate}`} class="hover:underline">{s.crate}</a>
+              </p>
+              <p class="mt-2 text-xs leading-relaxed text-muted">{s.summary}</p>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+
+    <!-- Crates -->
+    <section id="crates">
+      <p class="mono-label">The workspace</p>
+      <h2 class="mt-2 font-sans text-2xl font-bold">Crate catalogue</h2>
+      <p class="mt-1 text-sm text-muted max-w-2xl">
+        All {catalog.crates.length} workspace crates at engine {catalog.workspaceVersion}, grouped into
+        {catalog.pillars.length} pillars and generated from the workspace manifests.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {catalog.pillars.map((p) => (
+          <a href={`/ecosystem/crates/#pillar-${p.id}`} class="font-mono text-xs px-2.5 py-1 rounded border border-line bg-surface text-muted hover:border-accent hover:text-accent">
+            {p.label}
+          </a>
+        ))}
+      </div>
+      <p class="mt-4">
+        <a href="/ecosystem/crates/" class="text-sm font-semibold text-accent hover:text-accent-deep">
+          Open the crate catalogue →
+        </a>
+      </p>
+    </section>
+
+    <!-- Modes -->
+    <section id="modes">
+      <p class="mono-label">Deployment shapes</p>
+      <h2 class="mt-2 font-sans text-2xl font-bold">Four deployment modes</h2>
+      <div class="mt-6 grid md:grid-cols-2 gap-4">
+        {deploymentModes.map((m, i) => (
+          <Reveal delayMs={i * 40}>
+            <a href={`/ecosystem/modes/#mode-${m.number}`} class="card p-5 block h-full hover:border-accent transition-colors">
+              <p class="font-mono text-xs text-faint">Mode {m.number}</p>
+              <h3 class="mt-1 font-sans text-base font-bold">{m.name}</h3>
+              <p class="mt-1.5 text-sm text-muted">{m.tagline}</p>
+            </a>
+          </Reveal>
+        ))}
+      </div>
+      <p class="mt-4">
+        <a href="/ecosystem/modes/" class="text-sm font-semibold text-accent hover:text-accent-deep">
+          Compare the modes →
+        </a>
+      </p>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works">
+      <p class="mono-label">How things work</p>
+      <h2 class="mt-2 font-sans text-2xl font-bold">Mechanics</h2>
+      <p class="mt-1 text-sm text-muted max-w-2xl">
+        One guide per subsystem, with diagrams and the exact crates involved.
+      </p>
+      <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {mechanics.map((m, i) => (
+          <Reveal delayMs={i * 25}>
+            <a href={m.href} class="card p-5 block h-full hover:border-accent transition-colors">
+              <h3 class="font-sans text-base font-bold">{m.title}</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-muted">{m.blurb}</p>
+            </a>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+
+    <!-- Bindings + plugins -->
+    <section>
+      <div class="grid md:grid-cols-2 gap-4">
+        <a href="/ecosystem/bindings/" class="card p-5 block hover:border-accent transition-colors">
+          <p class="mono-label">Bindings</p>
+          <h3 class="mt-1 font-sans text-lg font-bold">Language bindings map</h3>
+          <p class="mt-1.5 text-sm text-muted">Which repo owns which package, the version law, and install commands.</p>
+        </a>
+        <a href="/plugins/" class="card p-5 block hover:border-accent transition-colors">
+          <p class="mono-label">Plugins</p>
+          <h3 class="mt-1 font-sans text-lg font-bold">Plugin interfaces &amp; registry</h3>
+          <p class="mt-1.5 text-sm text-muted">The eight FFI interfaces, the Botan provider plugin, and how the signed registry works.</p>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

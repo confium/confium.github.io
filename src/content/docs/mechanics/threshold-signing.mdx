@@ -1,0 +1,96 @@
+---
+title: "Threshold signing mechanics"
+description: "How a T-of-N threshold signing session runs end to end: share files, session lifecycle, round structure per scheme, dealer-less DKG and transport."
+audience: developer
+order: 2
+group: architecture
+---
+
+# Threshold signing mechanics
+
+This is the machinery behind the [Confium Threshold](/threshold/) product — what a share file holds, what happens during a signing session, and how the schemes differ.
+
+## The building blocks
+
+| Crate | Role |
+| --- | --- |
+| `confium-tc-core` | The minimal session interface every scheme compiles against: `Session`, `SessionParams`, `Share`, `Party`, `PartyList`, `Message`, and the `TcScheme` registry. |
+| `confium-tc` | Round bookkeeping, the coordinator, resharing and a TCP server. |
+| `confium-tc-*` scheme crates | One crate per scheme — `confium-tc-cmp20`, `confium-tc-gg18`, `confium-tc-frost-p256`, `confium-tc-ml-dsa`, `confium-tc-ml-kem`, and the rest. Each registers into the open scheme registry. |
+| `confium-threshold` | The product facade and the profile registry (`classical-128` … `pqc-256`, `hybrid-*`, `rnp-release`). |
+| `confium-store` | Compartmentalized share storage. |
+| `confium-net`, `confium-net-tcp`, `confium-net-quic`, `confium-net-ws`, `confium-net-noise` | Transports between parties. |
+
+Schemes are **link-time registered** through `register_tc_scheme!` — adding a scheme is a new crate, not an edit to the engine.
+
+## Share files
+
+The CLI profile API generates a share envelope:
+
+```sh
+confium threshold keygen --profile classical-128 --threshold 2 --parties 3 --out shares.json
+```
+
+The envelope is a JSON document with:
+
+| Field | Meaning |
+| --- | --- |
+| `scheme` | The profile name the shares were created for (`classical-128`, `pqc-192`, …). |
+| `threshold` | T — shares required to sign. |
+| `party_count` | N — number of shares. |
+| `public_key` | Hex-encoded joint public key. |
+| `shares` | Hex-encoded share material, one entry per party. |
+
+Sign and verify through the same profile:
+
+```sh
+confium threshold profile-sign --profile classical-128 --shares shares.json --message $(printf hello | xxd -p)
+confium threshold verify --profile classical-128 --public-key <hex> --message <hex> --signature <hex>
+```
+
+Profiles pick the scheme: `classical-128/192/256` select CMP20 over P-256/P-384/P-521, `classical-bsi-256` selects brainpoolP512r1 (RFC 5639), `pqc-128/192/256` select threshold ML-DSA-44/65/87. `hybrid-*` are composite verification profiles.
+
+## Session lifecycle
+
+Every scheme goes through the same lifecycle:
+
+1. **Setup** — each participating party loads its share from the store together with the joint public key and the session parameters (`SessionParams`: roster, threshold, session identifier).
+2. **Rounds** — the schemes exchange round messages over a transport. The session tracks which parties are expected in each round and rejects messages from outside the roster.
+3. **Aggregate** — once T (or more) valid responses are collected the combiner checks each contribution — including the scheme's complaint / identifiable-abort paths — and produces one **standard** signature (or decryption share). Consumers verify it with the ordinary algorithm verifier; no threshold-aware verifier is needed.
+4. **Result or abort** — a missing or byzantine party aborts the session with a typed error; the caller can re-run with a fresh session and a different quorum subset.
+
+## Round structure by scheme
+
+| Scheme | Primitive | Signing shape |
+| --- | --- | --- |
+| `confium-tc-cmp20` | threshold ECDSA — P-256, P-384, P-521, brainpoolP512r1 | 3 rounds: commit nonces, reveal nonces + MtA products, output the aggregate signature. Paillier MtA with identifiable abort. |
+| `confium-tc-gg18` | threshold ECDSA — P-256 | 4-round GG18 structure (three signing rounds plus its MtA sub-round). |
+| `confium-tc-frost-ed25519` / `-ed448` | FROST threshold EdDSA | 2-round DKG + 3-round signing driver in the crate. |
+| `confium-tc-frost-p256` | FROST threshold ECDSA — P-256 | Shamir sharing + ECDSA aggregation. |
+| `confium-tc-ml-dsa` | threshold ML-DSA-44/65/87 (FIPS 204) | 5-round masked aggregation, plus TALUS one-round online signing from offline BCC presignatures. Dealer-less Module-LWE Feldman VSS DKG. |
+| `confium-tc-ml-kem` | threshold ML-KEM-512/768/1024 (FIPS 203) | Dealer sharing + T-of-N controlled decapsulation; computation-grade MPC-over-FO decapsulation with SPDZ GF(2^64) MACs. |
+| `confium-tc-slh-dsa` | threshold SLH-DSA (FIPS 205) | Dealer sharing of the signing seed + PRAWNS/Aker Boolean-MPC threshold-PRF signing. |
+| `confium-tc-mayo` | threshold MAYO (NIST Round 3) | GF(16) Beaver-based threshold signing. |
+| `confium-tc-rsa` | Shoup threshold RSA-2048/3072/4096 | Dealer sharing; one round of partial signatures. |
+| `confium-tc-ecdh` | threshold ECDH | Dealer sharing of a static scalar + T-of-N key agreement. |
+| `confium-tc-elgamal-p256` | threshold ElGamal — P-256 | Dealer sharing; threshold decryption. |
+| `confium-tc-bls` | threshold BLS | Cross-organization aggregation (research crate). |
+
+## Dealer-less DKG
+
+Several schemes support **dealer-less** key generation so that no party ever holds the whole key:
+
+- `confium-tc-ml-dsa`: Module-LWE Feldman VSS — commit to a `rho_i` contribution, reveal, deal Shamir polynomials with NTT-domain Feldman commitments, verify the Module-LWE Feldman equation per share, then finalize. A mismatch yields an identifiable `DkgComplaint`.
+- `confium-tc-ml-kem`: the joint seed is built from every party's contribution; shares are committed and verified.
+- `confium-tc-slh-dsa`: joint-entropy DKG.
+- `confium-tc-frost-*`: 2-round DKG available alongside dealer sharing.
+
+The generated shares serialize into the same envelope format as dealer-keygen output.
+
+## Transport and session security
+
+- `confium-net` is the transport abstraction; concrete transports are `confium-net-tcp`, `confium-net-quic` and `confium-net-ws`.
+- `confium-net-noise` wraps the session transport in Noise_XX so every round message is encrypted and authenticated per session.
+- `confium-hybrid-kem` supplies CFRG hybrid KEM combiners for the trans­port handshake when a post-quantum key exchange is required.
+
+See also: [Verification mechanics](/docs/mechanics/verification/), [Services mechanics](/docs/mechanics/services/), [Threshold product](/threshold/).

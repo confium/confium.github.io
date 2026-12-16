@@ -1,0 +1,39 @@
+---
+title: "Keyless / OIDC mechanics"
+description: "How keyless threshold signing (Mode 4) works: an OIDC token binds an identity to an ephemeral threshold certificate, then the signature anchors in a transparency log."
+audience: developer
+order: 17
+group: architecture
+---
+
+# Keyless / OIDC mechanics
+
+Keyless threshold signing (Mode 4) removes the long-lived signing key: the identity in an OIDC token is bound to a short-lived, ephemeral threshold certificate.
+
+## The flow
+
+1. **OIDC token.** CI or a workload presents a token from a standards-compliant issuer — GitHub Actions, Google, Okta, Azure AD, Auth0, GitLab and friends.
+2. **Verify the token.** `confium-oidc` verifies the JWT (signature, issuer, audience, expiry) and extracts the identity claims (`subject`, `email`, …).
+3. **Ephemeral threshold key.** The signing quorum generates a fresh threshold key for this certificate; the identity claims are bound to it.
+4. **Short-lived certificate.** A Fulcio-style CA issues a certificate that binds the OIDC identity to the joint public key.
+5. **Sign.** The quorum signs the artifact with a threshold session (see [threshold signing mechanics](/docs/mechanics/threshold-signing/)).
+6. **Anchor.** The certificate and signature are anchored in a [transparency log](/docs/mechanics/transparency/).
+
+## The crates
+
+| Crate | Role |
+| --- | --- |
+| `confium-oidc` | OIDC token verifier — signature, issuer, claim extraction. |
+| `confium-keyless` | Single-entry-point facade: OIDC + threshold signing + verification (`oidc`, `threshold`, `verify` features). |
+| `confium-threshold` | The signing quorum (classical by default; `ml-dsa` opt-in for a PQ quorum). |
+| `confium-transparency` | Anchoring. |
+
+`confium-keyless` composes the layers: the OIDC layer stays classical JOSE (that is what issuers sign), while the signing key the quorum controls can be classical or post-quantum.
+
+## Notes
+
+- The token layer is classical: every OIDC issuer in scope signs JOSE with RS256. The JOSE post-quantum work is not standardized — the PQ part of the story is the signing key, not the token.
+- The certificate is short-lived by construction: the key is generated for the ceremony and is not persisted.
+- Audit: because the certificate and signature are logged, a relying party can check inclusion without trusting the signer.
+
+See also: [Keyless product](/keyless/), [Keyless use cases](/use-cases/), [Verification mechanics](/docs/mechanics/verification/).

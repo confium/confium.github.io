@@ -25,6 +25,12 @@ jobs:
     - name: Verify specs corpus landed
       run: test -d vendor/specs/specs || (echo "specs corpus missing — fetch degraded silently"; exit 1)
 
+    - name: Fetch workspace manifests (crate catalogue + versions gate)
+      run: node scripts/fetch-sources.mjs workspace
+
+    - name: Check generated site data (crate catalogue + versions)
+      run: npm run check:data
+
     - name: Run Vitest
       run: npm test
       env:

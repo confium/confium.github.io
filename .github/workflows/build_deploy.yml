@@ -39,6 +39,9 @@ jobs:
       - name: Fetch software documentation sources
         run: npm run fetch-sources
 
+      - name: Check generated site data (crate catalogue + versions)
+        run: npm run check:data
+
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
@@ -57,6 +60,9 @@ jobs:
 
       - name: Quality gates (OIML, forbidden language, spec completeness, NewsML-G2 feed)
         run: npm run check:gates
+
+      - name: Reachability gate (every page reachable from /)
+        run: npm run check:reachability
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4

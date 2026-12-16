@@ -41,12 +41,22 @@ const { Content } = await render(sw);
     {!hasDocs && (
       <>
         <h2>Documentation</h2>
-        <p>
-          The {sw.data.name} package documentation lives with the package itself.
-          See the
-          <a href="https://www.npmjs.com/package/@confium/confium-wasm">npm package page</a>
-          for JSDoc and usage examples.
-        </p>
+        {sw.data.repo_url ? (
+          <p>
+            The {sw.data.name} documentation lives with its source:
+            {' '}<a href={sw.data.repo_url}>{sw.data.repo_url.replace('https://', '')}</a>
+            {sw.data.docs_rs && (
+              <> and its <a href={sw.data.docs_rs}>docs.rs page</a></>
+            )}.
+          </p>
+        ) : (
+          <p>
+            The {sw.data.name} package documentation lives with the package itself.
+            See the
+            <a href="https://www.npmjs.com/package/@confium/confium-wasm">npm package page</a>
+            for JSDoc and usage examples.
+          </p>
+        )}
       </>
     )}
   </div>

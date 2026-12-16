@@ -38,6 +38,17 @@ const plugins = [
   },
 ];
 
+const interfaces = [
+  { name: 'hash', summary: 'Cryptographic hash functions.' },
+  { name: 'rng', summary: 'Random number generators.' },
+  { name: 'cipher', summary: 'Symmetric ciphers.' },
+  { name: 'aead', summary: 'Authenticated encryption.' },
+  { name: 'kdf', summary: 'Key derivation functions.' },
+  { name: 'kem', summary: 'Key encapsulation mechanisms.' },
+  { name: 'signature', summary: 'Signature algorithms.' },
+  { name: 'keyfmt', summary: 'Key serialization and formatting.' },
+];
+
 const builtinSchemes = [
   { name: 'confium-tc-cmp20', description: 'CMP20 threshold ECDSA over NIST P-256, P-384, P-521, and brainpoolP512r1 (RFC 5639; cross-verified against the OpenSSL CLI) with Paillier MtA and identifiable abort.' },
   { name: 'confium-tc-frost-ed25519 / ed448', description: 'RFC 8032 two-round FROST threshold signing for Ed25519 and Ed448 with dealer sharing and DKG.' },
@@ -150,6 +161,29 @@ const builtinSchemes = [
       ))}
     </div>
 
+    <!-- Interface registry -->
+    <Reveal>
+      <div class="mt-12 mb-2">
+        <p class="mono-label">Contract</p>
+        <h2 class="mt-2 font-sans text-2xl font-bold">The eight plugin interfaces</h2>
+        <p class="mt-1 text-sm text-muted max-w-2xl">
+          Plugins provide cryptographic algorithms through the engine&rsquo;s link-time interface registry —
+          adding a new interface is a new module that calls <code class="font-mono text-xs bg-surface px-1.5 py-0.5 rounded">register_interface!</code>,
+          with zero edits to existing code. See the
+          <a href="/docs/mechanics/engine/" class="text-accent hover:underline">engine mechanics</a>.
+        </p>
+      </div>
+    </Reveal>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+      {interfaces.map((iface) => (
+        <div class="card p-4">
+          <h3 class="font-mono text-sm font-bold">{iface.name}</h3>
+          <p class="mt-1 text-xs text-muted">{iface.summary}</p>
+        </div>
+      ))}
+    </div>
+
     <!-- Publishing guide -->
     <Reveal>
       <div class="mt-12 p-6 md:p-8 rounded-xl border border-line bg-surface-dim">
@@ -205,5 +239,16 @@ const builtinSchemes = [
         </div>
       </div>
     </Reveal>
+
+    <p class="mt-6 text-sm text-muted max-w-3xl">
+      <strong>Trust roots and publishers.</strong> The registry publishes the
+      trust roots (<span class="font-mono">trust-roots.toml</span>) and each
+      publisher&rsquo;s signing key (<span class="font-mono">publishers/</span>) alongside the
+      catalog; a plugin manifest is accepted only when its publisher signature
+      verifies against a trusted publisher key, and the CLI re-checks the
+      artifact hash after download. The hosted <span class="font-mono">registry.confium.org</span>
+      endpoint is not yet deployed — the catalog source lives in
+      <a href="https://github.com/confium/confium/tree/main/sites/registry" class="text-accent hover:underline">sites/registry</a>.
+    </p>
   </div>
 </BaseLayout>

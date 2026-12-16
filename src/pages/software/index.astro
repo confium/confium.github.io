@@ -7,13 +7,14 @@ import Reveal from '../../components/vue/Reveal.vue';
 const software = (await getCollection('software')).sort(
   (a, b) => (a.data.weight ?? 99) - (b.data.weight ?? 99),
 );
+const heading = `${software.length} packages, one engine`;
 ---
 
-<BaseLayout title="Software" description="Confium ships as a Rust workspace with Ruby, Python, Node.js, WASM, and Go bindings, plus the CLI, daemon, and PKCS#11 server. Pick your entry point.">
+<BaseLayout title="Software" description="Confium ships as a Rust workspace with Ruby, Python, Node.js, WASM, and Go bindings, the CLI and daemon, the transparency-log stack, the signing coordinator and daemon, adapters, stores and the plugin SDK. Pick your entry point.">
   <PageHero
     eyebrow="Software"
-    title="Nine packages, one engine"
-    description="The Rust workspace is the source of truth. Ruby, Python, Node.js, WASM, and Go wrap the same engine. The CLI, daemon, and PKCS#11 server expose it to existing infrastructure."
+    title={heading}
+    description="The Rust workspace is the source of truth. Language bindings wrap the same engine; the CLI, daemon, services, adapters, sandboxes and plugin SDK expose it to existing infrastructure."
   />
 
   <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12 space-y-6">
@@ -22,7 +23,7 @@ const software = (await getCollection('software')).sort(
         <article class="rounded-lg border border-line bg-card p-6 shadow-card">
           <div class="grid md:grid-cols-[minmax(0,1fr)_auto] gap-4 items-start">
             <div>
-              <h2 class="text-2xl font-bold">{s.data.name}</h2>
+              <h2 class="text-2xl font-bold"><a href={`/software/${s.id}/`} class="hover:underline">{s.data.name}</a></h2>
               <p class="mt-2 text-muted-foreground">{s.data.description}</p>
               {s.data.docs_repo && (
                 <p class="mt-3 text-xs font-mono text-muted-foreground">
@@ -35,7 +36,7 @@ const software = (await getCollection('software')).sort(
                 Install
               </p>
               <code class="font-mono text-sm bg-brand-50/40 dark:bg-brand-900/15 px-3 py-1.5 rounded-md">
-                &#123;s.data.install_command&#125;
+                {s.data.install_command}
               </code>
               {s.data.docs_repo && (
                 <p class="mt-3">

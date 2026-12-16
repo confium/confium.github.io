@@ -10,7 +10,7 @@ export async function getStaticPaths() {
     if (!sw.data.docs_repo) continue;
     const vendorId = sw.id;
     const docs = (await getCollection('softwareDocs')).filter((d) => {
-      return d.id.includes(`/${vendorId}/docs/`);
+      return d.id.startsWith(`${vendorId}/docs/`);
     });
     paths.push({
       params: { id: sw.id },
@@ -25,7 +25,7 @@ const { sw, docs } = Astro.props;
 const sidebar = docs
   .sort((a, b) => a.id.localeCompare(b.id))
   .map((d) => {
-    const slug = d.id.split(`/${sw.id}/docs/`)[1]?.replace(/\.(md|mdx)$/, '') || '';
+    const slug = d.id.split(`${sw.id}/docs/`)[1]?.replace(/\.(md|mdx)$/, '') || '';
     return {
       label: d.data.title ?? slug,
       href: `/software/${sw.id}/docs/${slug}/`,
@@ -50,8 +50,8 @@ const sidebar = docs
       <p>
         Documentation for {sw.data.name} has not been pulled yet. The site
         build runs <code>scripts/fetch-sources.mjs</code> to sparse-checkout
-        <code>&#123;sw.data.docs_repo&#125;/&#123;sw.data.docs_subtree&#125;/</code> into
-        <code>vendor/&#123;sw.id&#125;/</code> at build time. If this message persists
+        <code>{sw.data.docs_repo}/{sw.data.docs_subtree}/</code> into
+        <code>{'vendor/' + sw.id + '/'}</code> at build time. If this message persists
         after a fresh build, the upstream repo may be unreachable.
       </p>
     ) : (

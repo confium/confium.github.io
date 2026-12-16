@@ -1,6 +1,7 @@
 ---
 import { products, type Product } from '../data/products';
 import BaseLayout from './BaseLayout.astro';
+import MechanicsLinks from '../components/astro/MechanicsLinks.astro';
 
 interface Props {
   product: Product;
@@ -46,10 +47,13 @@ const pageTitle = title || product.name;
       <a href={`/${product.slug}/docs/`} class="text-sm font-medium hover:product-accent">Docs</a>
       <a href={`/${product.slug}/use-cases/`} class="text-sm font-medium hover:product-accent">Use Cases</a>
       <a href={`/${product.slug}/api/`} class="text-sm font-medium hover:product-accent">API</a>
+      <a href={`/${product.slug}/install/`} class="text-sm font-medium hover:product-accent">Install</a>
+      <a href={`/${product.slug}/examples/`} class="text-sm font-medium hover:product-accent">Examples</a>
     </div>
   </nav>
 
   <main class="max-w-4xl mx-auto px-4 py-8">
     <slot />
+    <MechanicsLinks slug={product.slug} />
   </main>
 </BaseLayout>
