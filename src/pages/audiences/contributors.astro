@@ -69,7 +69,7 @@ cargo clippy --workspace --all-targets -- -D warnings</code></pre>
         Every crate in the workspace follows:
       </p>
       <ul>
-        <li><code>#![forbid(unsafe_code)]</code> — no unsafe Rust, period.</li>
+        <li>Unsafe code is forbidden (<code>#![forbid(unsafe_code)]</code>) or FFI-gated (<code>#![deny(unsafe_code)]</code> + narrow allows) — no free unsafe Rust.</li>
         <li><code>#![warn(missing_docs)]</code> — every public item documented.</li>
         <li><code>thiserror</code> for typed errors (or <code>snafu</code> 0.8 in legacy crates).</li>
         <li>Conventional commits (<code>feat:</code>, <code>fix:</code>, <code>docs:</code>, etc.) driving release-plz.</li>

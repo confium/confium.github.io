@@ -14,7 +14,7 @@ frontier, emitting **standard-verifiable outputs** verified by
 unmodified reference implementations, with every threshold ceremony
 anchored by transparency logs and cross-language conformance corpora.
 
-Every line is pure Rust with `#![forbid(unsafe_code)]`, and CI
+Every line is pure Rust with unsafe code forbidden or FFI-gated, and CI
 continuously replays **177 official NIST ACVP vectors** (ML-DSA,
 ML-KEM, and all twelve FIPS 205 SLH-DSA parameter sets) plus a
 24-case cross-language conformance corpus in Rust, Python, Ruby,

@@ -59,7 +59,7 @@ import CoordinatorSessionDiagram from '../../components/brand/CoordinatorSession
           </tr>
           <tr>
             <td>Side-channel (timing, memory)</td>
-            <td>Constant-time scalar arithmetic; SecureBytes zeroizes on drop; <code>#![forbid(unsafe_code)]</code>.</td>
+            <td>Constant-time scalar arithmetic; SecureBytes zeroizes on drop; unsafe code forbidden or FFI-gated.</td>
             <td>Kernel-level rootkit on signer host — use hardware enclaves for highest assurance.</td>
           </tr>
           <tr>

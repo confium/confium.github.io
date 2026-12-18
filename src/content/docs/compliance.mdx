@@ -149,7 +149,7 @@ record to a public, verifiable timeline.
 | **eIDAS** (EU, electronic signatures) | Jurisdictional policy enforcing P-384+ for Qualified Electronic Signatures. Audit log with signer identity + attributes. Transparency log for long-term verifiability (eIDAS Article 50). |
 | **HIPAA** (US, healthcare) | Audit trail of every signing operation (§164.312(b)). FIPS 140 mode for cryptographic primitives (§164.312(a)(2)(iv)). Threshold key escrow pattern for break-glass access. |
 | **FedRAMP** (US, federal cloud) | FIPS 140-2 validated cryptography. Structured audit log ingestible into SIEM. Attribute-based access control for signer authorization. |
-| **Common Criteria (EAL4+)** | Open-source codebase for full audit. `#![forbid(unsafe_code)]` for memory safety. Type-safe errors (no string-error attack surface). |
+| **Common Criteria (EAL4+)** | Open-source codebase for full audit. `#![forbid(unsafe_code)]` / FFI-gated `#![deny(unsafe_code)]` for memory safety. Type-safe errors (no string-error attack surface). |
 | **GDPR** (data minimization) | Audit log records hashes, not message contents. No personal data in transparency log entries (only event hashes). |
 | **SOC 2 Type II** | Transparency log provides immutable audit trail. Attribute-based quorum for separation of duties. Structured audit log for monitoring controls. |
 
