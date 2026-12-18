@@ -74,7 +74,7 @@ Every scheme goes through the same lifecycle:
 | `confium-tc-rsa` | Shoup threshold RSA-2048/3072/4096 | Dealer sharing; one round of partial signatures. |
 | `confium-tc-ecdh` | threshold ECDH | Dealer sharing of a static scalar + T-of-N key agreement. |
 | `confium-tc-elgamal-p256` | threshold ElGamal — P-256 | Dealer sharing; threshold decryption. |
-| `confium-tc-bls` | threshold BLS | Cross-organization aggregation (research crate). |
+| `confium-tc-bls` | threshold BLS12-381 (`min_pk`) | Shamir shares of the secret scalar; Lagrange-weighted partial-signature aggregation to a standard BLS12-381 signature (RFC 9380 hash-to-curve; cross-checked against `blst`). Cross-organization aggregation. |
 
 ## Dealer-less DKG
 
