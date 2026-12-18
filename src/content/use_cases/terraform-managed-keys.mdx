@@ -98,7 +98,7 @@ Running `terraform apply`:
 3. Records the public key + key id in Terraform state.
 
 Running `terraform destroy` triggers share revocation via
-`confium-tc-reshare` — the key is rotated out and the old
+`confium-tc` — the key is rotated out and the old
 shares invalidated. (This is the most dangerous Terraform
 operation in the workflow — review carefully.)
 

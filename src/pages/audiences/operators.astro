@@ -143,7 +143,7 @@ confium-log serve --bind 0.0.0.0:7444`}></code></pre>
         Each signer's share is encrypted at rest. Back up the encrypted
         share file to your standard key-management infrastructure (HSM,
         KMS, password manager). Never back up an unencrypted share —
-        if you lose it, use <code>confium-tc-reshare</code> to re-share
+        if you lose it, use <code>confium-tc</code> to re-share
         and assign a new share to a replacement signer.
       </p>
 
@@ -186,7 +186,7 @@ confium-log serve --bind 0.0.0.0:7444`}></code></pre>
 
       <h3>Share re-sharing (proactive refresh)</h3>
       <p>
-        Run <code>confium-tc-reshare</code> on a fixed cadence
+        Run <code>confium-tc</code> on a fixed cadence
         (monthly is common; quarterly for lower-assurance deployments).
         This re-randomizes all shares without changing the underlying
         secret, defeating any long-running share-aggregation attack.

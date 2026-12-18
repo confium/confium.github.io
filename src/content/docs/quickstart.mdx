@@ -172,13 +172,12 @@ console.log("valid:", result.valid);  // → true
 
 ### 3. Tree-shake to just what you need
 
-```sh
-npm install @confium/confium-wasm-composite  # verify-composite only
+```ts
+import { verifyComposite } from "@confium/confium-wasm/composite";
 ```
 
-The package has per-subsystem features (`verify-composite`,
-`verify-transparency`, `verify-attributes`, `verify-pki`).
-Ship only what your browser code calls.
+The package has tree-shakable subpath exports (`./composite`, `./transparency`,
+`./signatif`, `./pki`, `./pqc`). Ship only what your browser code calls.
 
 ### 4. Next
 

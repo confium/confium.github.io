@@ -129,7 +129,7 @@ standard network capacity.
 
 The compromised signer's share is exposed, but the share alone is
 useless. An attacker still needs T−1 more shares to forge a
-signature. Trigger an immediate re-share via `confium-tc-reshare`
+signature. Trigger an immediate re-share via `confium-tc`
 to invalidate the compromised share.
 
 ### What if the coordinator is compromised?
@@ -194,7 +194,7 @@ PKCS#11). For a 1000-session/sec deployment:
 Each share is encrypted at rest. Back up the encrypted share file
 via your standard key-management infrastructure (HSM, KMS,
 password manager). Never back up unencrypted shares. If you lose
-a share, use `confium-tc-reshare` to re-share.
+a share, use `confium-tc` to re-share.
 
 ## Standards
 
