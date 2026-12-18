@@ -150,8 +150,8 @@ preserve irrefutable history. See
 ### What about side-channel attacks?
 
 Constant-time scalar arithmetic via the `p256` crate's `CtOption`
-API. `SecureBytes` zeroizes on drop. Every crate carries
-`#![forbid(unsafe_code)]`. For highest assurance, store shares
+API. `SecureBytes` zeroizes on drop. Unsafe code is forbidden or
+FFI-gated across the workspace. For highest assurance, store shares
 in hardware enclaves (HSM, TPM, OpenPGP card).
 
 ### What happens if FROST is broken?

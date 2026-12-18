@@ -79,8 +79,9 @@ T shares, the attacker must do it within a single refresh window.
 **Threat**: Timing or memory-disclosure side channels leak share
 material.
 **Defense**: Constant-time scalar arithmetic via the `p256` crate's
-`CtOption` API. `SecureBytes` zeroizes on drop. Every crate carries
-`#![forbid(unsafe_code)]`.
+`CtOption` API. `SecureBytes` zeroizes on drop. Unsafe code is gated:
+65 crates carry `#![forbid(unsafe_code)]`, the 15 that contain unsafe
+carry `#![deny(unsafe_code)]` with allows at the FFI boundary.
 
 ### Policy violations
 

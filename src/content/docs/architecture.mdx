@@ -19,9 +19,12 @@ plugin (`confium-plugin-botan`), specifications (`specs`), Homebrew tap,
 and Terraform modules.
 
 The Rust workspace is a **strictly layered graph** — dependencies
-point downward only and there are no cycles. Every crate carries
-`#![forbid(unsafe_code)]`; the single exception is `confium-core`,
-whose job is the C ABI and where all unsafe code is centralized.
+point downward only and there are no cycles. Unsafe code is forbidden or
+denied crate-wide: 65 crates carry `#![forbid(unsafe_code)]`, and the 15
+crates that contain unsafe code carry `#![deny(unsafe_code)]` with
+`#[allow(unsafe_code)]` only at the FFI / plugin-loader boundary
+(`confium-core`, `confium-api`, `confium-macros`, `confium-store`,
+`confium-tc`, ...).
 
 ## The layer map
 
@@ -143,8 +146,9 @@ expose to browsers and HTTP consumers.
   layering is enforced, not aspirational.
 - **Type-safe errors** — `thiserror`/`snafu` enums everywhere;
   bindings surface typed, structured errors.
-- **No unsafe code** — `#![forbid(unsafe_code)]` in every crate;
-  FFI is centralized and minimal.
+- **Unsafe code gated** — `#![forbid(unsafe_code)]` on 65 crates;
+  `#![deny(unsafe_code)]` with narrow `#[allow(unsafe_code)]` at the FFI
+  boundary on the rest. FFI is centralized and minimal.
 - **Standards-only integrations** — PKCS#11, OpenSSL 3.0, JCE,
   CMS, X.509, RFC 6962, RFC 4998, RFC 9580. No vendor SDKs.
 

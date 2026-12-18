@@ -61,7 +61,7 @@ export const PROOF_POINTS: readonly ProofPoint[] = [
   },
   {
     title: 'No unsafe code, verified against 177 NIST ACVP vectors',
-    body: 'Every threshold and protocol crate carries #![forbid(unsafe_code)] with FFI centralized in confium-core. Continuous CI verifies 177 official NIST ACVP vectors across ML-DSA, ML-KEM, and all twelve FIPS 205 SLH-DSA parameter sets, plus a 24-case shared conformance corpus across Rust, Python, Ruby, Node.js, and WASM.',
+    body: 'Unsafe code is forbidden or FFI-gated — #![forbid(unsafe_code)] on 65 crates, #![deny(unsafe_code)] with boundary allows on the rest. Continuous CI verifies 177 official NIST ACVP vectors across ML-DSA, ML-KEM, and all twelve FIPS 205 SLH-DSA parameter sets, plus a 24-case shared conformance corpus across Rust, Python, Ruby, Node.js, and WASM.',
   },
 ] as const;
 
