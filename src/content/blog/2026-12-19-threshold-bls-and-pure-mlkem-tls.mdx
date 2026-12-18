@@ -1,0 +1,85 @@
+---
+title: "Real threshold BLS12-381 and the pure ML-KEM TLS 1.3 named groups"
+description: "Confium's threshold BLS is now a real BLS12-381 implementation (min_pk, hash-to-curve, Shamir shares, Lagrange aggregation, cross-checked against blst), and the TLS 1.3 key-exchange layer adds the three pure ML-KEM named groups of draft-ietf-tls-mlkem."
+date: 2026-12-19
+author: Confium Project
+category: announcements
+---
+
+# Real threshold BLS12-381 and the pure ML-KEM TLS 1.3 named groups
+
+Two previously missing standards surfaces landed this week: threshold BLS
+is no longer a mock, and the TLS 1.3 key exchange now carries the pure
+ML-KEM named groups alongside the hybrids.
+
+## Threshold BLS12-381, for real
+
+`confium-tc-bls` began life as an API-shape placeholder whose aggregation
+XOR-folded signature bytes — it explicitly said its outputs would not
+verify under any standard BLS library. That mock is gone.
+
+The crate is now a real BLS12-381 implementation on the zkcrypto
+`bls12_381` crate:
+
+- **`min_pk` ciphersuite** — 48-byte compressed G1 public keys, 96-byte
+  compressed G2 signatures. This is the ciphersuite deployed by Ethereum
+  consensus and most BLS12-381 systems.
+- **Hash-to-curve** — RFC 9380 `BLS12381G2_XMD:SHA-256_SSWU_RO` with the
+  draft-irtf-cfrg-bls-signature Basic-scheme DST
+  (`BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_`).
+- **`keygen(t, n)`** — dealer-based Shamir split over the BLS12-381
+  scalar field: share `i` is `f(i)`, the group public key is `f(0)·G1`,
+  plus the per-share public keys.
+- **`partial_sign(share, msg)`** — `σ_i = f(i)·H(msg)`.
+- **`aggregate_partials(partials, indices, threshold)`** — Lagrange
+  interpolation at zero: `σ = Σ λ_i σ_i = f(0)·H(msg)`. Every qualifying
+  subset of the same message aggregates to the identical signature;
+  duplicates, zero indices and below-threshold sets are rejected with
+  typed errors.
+- **`verify(pk, msg, sig)`** — pairing check `e(pk, H(msg)) == e(G1, σ)`.
+- **`aggregate_signatures` / `aggregate_public_keys`** — the native BLS
+  aggregation property for same-message signatures from independent keys.
+
+### Cross-checked against the reference implementation
+
+The tests verify our threshold signature under **`blst`** (`min_pk`) and
+the reverse direction — a `blst`-signed message verifies here — so the
+outputs interoperate with the wider BLS12-381 ecosystem rather than only
+with themselves.
+
+`BlsError` is now `#[non_exhaustive]`, so future failure modes can be
+added without a breaking change.
+
+## Pure ML-KEM named groups in TLS 1.3
+
+`confium-tls-signer::kex` already implemented the three **hybrid** groups
+of draft-ietf-tls-ecdhe-mlkem (`X25519MLKEM768`, `SecP256r1MLKEM768`,
+`SecP384r1MLKEM1024`). It now also implements the three **pure** ML-KEM
+named groups of **draft-ietf-tls-mlkem**:
+
+| TLS group | IANA value | Client share | Server share | Shared secret |
+|-----------|------------|-------------:|-------------:|--------------:|
+| `MLKEM512` | `0x0200` | 800 B (ek) | 768 B (ct) | 32 B |
+| `MLKEM768` | `0x0201` | 1184 B (ek) | 1088 B (ct) | 32 B |
+| `MLKEM1024` | `0x0202` | 1568 B (ek) | 1568 B (ct) | 32 B |
+
+The client's share is the FIPS 203 encapsulation key and the server's
+share the ciphertext; the 32-byte ML-KEM shared secret goes directly
+into the TLS 1.3 key schedule. The group enum (now `KemGroup`) covers all
+six groups, `KemShare` validates the framing with an empty classical
+component for the pure groups, and the rustls adapters expose
+`ML_KEM_512` / `ML_KEM_768` / `ML_KEM_1024` alongside the hybrids —
+`supported_kx_groups()` returns all six. rustls 0.23.49 carries the pure
+named group codepoints natively.
+
+## Tests
+
+- `confium-tc-bls`: 12 tests — threshold roundtrip, subset independence,
+  share public-key verification, typed rejection of threshold/duplicate/
+  zero-index/malformed inputs, native aggregation, and the two `blst`
+  cross-check directions.
+- `confium-tls-signer`: the 12 kex integration tests now run across all
+  six groups — codepoints, share lengths, framing round-trips, both
+  handshake flows, shared-secret derivation recomputed from the component
+  crates, seeded determinism, invalid lengths and secrets, implicit
+  rejection, and the X25519 all-zero abort.

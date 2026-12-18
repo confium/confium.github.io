@@ -1,0 +1,63 @@
+---
+title: "SOTA 2027 hardening: unsafe-code gates, CodeQL, docs freshness, a coverage gate, cargo-vet and the cost table"
+description: "The SOTA-2027 audit turned its findings into engineering: enforced unsafe-code policy, CodeQL, packaging hygiene, a docs freshness gate, a 78% coverage gate, cargo-vet supply-chain review, and a published cross-scheme cost table."
+date: 2026-12-19
+author: Confium Project
+category: deep-dive
+---
+
+# SOTA 2027 hardening: from audit findings to enforced gates
+
+At v0.10.13 we ran a hard audit of the workspace against a SOTA-2027
+bar — standards coverage, assurance, live services, and engineering
+hygiene — filed the gap register, and started closing the findings. This
+is the first tranche: the policy, supply-chain and documentation gates.
+
+## Unsafe-code policy, enforced and stated accurately
+
+The public claim that every crate forbade unsafe code was not true as
+stated. It is now.
+
+- `#![forbid(unsafe_code)]` on every crate that contains no unsafe code.
+- `#![deny(unsafe_code)]` at the crate root of the crates that do, with
+  explicit, audited `#![allow(unsafe_code)]` at the FFI boundary only.
+- The public documentation — this site and the repo docs — now reports
+  the measured reality (65 crates forbid, 15 deny).
+
+The same pass added a **CodeQL** workflow for the engine repository
+(rust, `build-mode: none`, weekly), excluded the dead-code `attic/`
+archive from the published packages — it had been shipping 99 of
+`confium-tc`'s 129 packaged files — and bumped wasmtime to 51.0.2 for
+RUSTSEC-2026-0691/0692/0693.
+
+## Gates that keep the docs and the supply chain honest
+
+- **Docs freshness gate** — `scripts/check-docs-freshness.py` compares
+  the docs against `cargo metadata`: the workspace map must list exactly
+  the workspace crates (no missing crate, no stale name), and every crate
+  count stated in the core docs must equal the actual member count.
+  Wired as a CI job and part of CI Success.
+- **Coverage gate** — the coverage workflow now runs
+  `cargo llvm-cov --fail-under-lines 78`. The measured baseline is
+  79.26% lines (59,585 / 75,173).
+- **cargo-vet** — the Security Audit job runs `cargo vet --locked` against
+  `supply-chain/config.toml`: every dependency is audited or carries an
+  explicit `safe-to-deploy` exemption (788 existing dependencies), so a
+  new dependency cannot enter unchecked.
+- **Cost table** — the NIST MPTS evaluation matrix is now a published
+  reference: 13 threshold schemes with online rounds, artifact size,
+  online latency and trust grade (TALUS ML-DSA-44/65/87, MPC-FO
+  ML-KEM-512/768/1024, SPDZ GF(2^64) Keccak, threshold MAYO-1,
+  SLH-DSA SHAKE-128f MPC-PRF, FROST-Ed448, CMP20 P-256/384/521).
+
+## Also in this tranche
+
+- `confium-tc-bls` is a real threshold BLS12-381 implementation,
+  cross-checked against `blst` — see
+  [Real threshold BLS12-381 and the pure ML-KEM TLS 1.3 named groups](/blog/2026-12-19-threshold-bls-and-pure-mlkem-tls/).
+- `confium-tls-signer` now carries the pure ML-KEM TLS 1.3 named groups
+  of draft-ietf-tls-mlkem.
+
+The remaining audit items — external security review, constant-time
+harnesses, expanded fuzzing, formal verification, threshold secp256k1
+and the newer PQC candidates — stay tracked in the issue register.
