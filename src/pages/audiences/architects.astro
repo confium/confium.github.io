@@ -30,7 +30,7 @@ import CoordinatorSessionDiagram from '../../components/brand/CoordinatorSession
         The trust assumption: an attacker cannot compromise T or more
         parties simultaneously within a single signing session. With
         proactive share refresh (Herzberg refresh via
-        <code>confium-tc-reshare</code>), the window for compromise shrinks
+        <code>confium-tc</code>), the window for compromise shrinks
         to a single refresh period.
       </p>
     </Reveal>
@@ -194,7 +194,7 @@ import CoordinatorSessionDiagram from '../../components/brand/CoordinatorSession
       <h3>Signer loss</h3>
       <p>
         If a signer is lost permanently (hardware failure, departed
-        employee), use <code>confium-tc-reshare</code> to re-share the
+        employee), use <code>confium-tc</code> to re-share the
         secret across the remaining parties plus a new replacement signer.
         The secret itself is never reconstructed. The threshold T may
         also be adjusted during re-sharing.
