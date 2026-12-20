@@ -48,7 +48,7 @@ confium threshold profile-sign --profile classical-128 --shares shares.json --me
 confium threshold verify --profile classical-128 --public-key <hex> --message <hex> --signature <hex>
 ```
 
-Profiles pick the scheme: `classical-128/192/256` select CMP20 over P-256/P-384/P-521, `classical-bsi-256` selects brainpoolP512r1 (RFC 5639), `pqc-128/192/256` select threshold ML-DSA-44/65/87. `hybrid-*` are composite verification profiles.
+Profiles pick the scheme: `classical-128/192/256` select CMP20 over P-256/P-384/P-521, `classical-bsi-256` selects brainpoolP512r1 (RFC 5639), `classical-secp256k1` selects secp256k1, `pqc-128/192/256` select threshold ML-DSA-44/65/87. `hybrid-*` are composite verification profiles.
 
 ## Session lifecycle
 
@@ -63,7 +63,7 @@ Every scheme goes through the same lifecycle:
 
 | Scheme | Primitive | Signing shape |
 | --- | --- | --- |
-| `confium-tc-cmp20` | threshold ECDSA — P-256, P-384, P-521, brainpoolP512r1 | 3 rounds: commit nonces, reveal nonces + MtA products, output the aggregate signature. Paillier MtA with identifiable abort. |
+| `confium-tc-cmp20` | threshold ECDSA — P-256, P-384, P-521, brainpoolP512r1, secp256k1 | 3 rounds: commit nonces, reveal nonces + MtA products, output the aggregate signature. Paillier MtA with identifiable abort. |
 | `confium-tc-gg18` | threshold ECDSA — P-256 | 4-round GG18 structure (three signing rounds plus its MtA sub-round). |
 | `confium-tc-frost-ed25519` / `-ed448` | FROST threshold EdDSA | 2-round DKG + 3-round signing driver in the crate. |
 | `confium-tc-frost-p256` | FROST threshold ECDSA — P-256 | Shamir sharing + ECDSA aggregation. |
