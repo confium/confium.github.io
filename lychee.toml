@@ -31,5 +31,5 @@ exclude = [
   # NLnet landing page is the right target.
   '^https://nlnet\.nl/project/',  # docs.rs page exists only after the first crates.io release; the new
   # confium-tc-frost-secp256k1 crate ships in the next release.
-  '^https://docs\.rs/confium-tc-frost-secp256k1/',
+  '^https://docs\.rs/confium-tc-frost-secp256k1',
 ]
