@@ -16,7 +16,7 @@ code, verified against unmodified reference verifiers, and covered by CI.
 |---|---|---|---|
 | **CMP20** (`P-256`, `P-384`, `P-521`, `brainpoolP512r1`) | FIPS 186-5 | DKG + computation | Non-interactive DKG (including 1-of-1), Paillier MtA, identifiable abort; brainpoolP512r1 (`classical-bsi-256`) cross-verified against the OpenSSL CLI |
 | **GG18** (`P-256`) | FIPS 186-5 | DKG + computation | Classic 4-round signing for legacy interop |
-| **FROST-Ed25519** & **FROST-Ed448** | RFC 8032 | DKG + computation | Two-round threshold EdDSA verified against RFC 8032 §7.4 vectors |
+| **FROST-Ed25519** & **FROST-Ed448** | RFC 8032 | DKG + computation | Two-round threshold EdDSA verified against RFC 8032 §7.4 vectors; FROST-P256 and FROST-secp256k1 Shamir + ECDSA primitives (`confium-tc-frost-{p256,secp256k1}`) |
 | **Shoup RSA** (`2048`, `3072`, `4096`) | RFC 8017 | Dealer + computation | PKCS#1 v1.5 and PSS partial signature combination mod N |
 | **Threshold ECDH** (`P-256`, `P-384`, `brainpoolP512r1`, `X25519`, `X448`) | NIST SP 800-56A / RFC 7748 / RFC 5639 | Computation (P-curves) / Control (X-curves) | Threshold key agreement backing CFRG hybrid KEMs |
 | **ElGamal-P256** | — | DKG + computation | Threshold encryption KEM (`encapsulate` / `partial_decrypt` / `aggregate`) |

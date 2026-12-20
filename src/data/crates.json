@@ -151,7 +151,7 @@
     },
     {
       "name": "confium-tc-cmp20",
-      "description": "CMP20 threshold ECDSA over P-256, P-384 and P-521 for Confium",
+      "description": "CMP20 threshold ECDSA over P-256, P-384, P-521, brainpoolP512r1, and secp256k1 for Confium",
       "pillar": "threshold",
       "status": "production",
       "published": true,
@@ -169,7 +169,7 @@
     },
     {
       "name": "confium-tc-ecdh",
-      "description": "Threshold ECDH — dealer sharing of a static private scalar and T-of-N Diffie-Hellman key agreement over X25519, X448, P-256, and P-384",
+      "description": "Threshold ECDH — dealer sharing of a static private scalar and T-of-N Diffie-Hellman key agreement over X25519, X448, P-256, P-384, brainpoolP512r1, and P-521",
       "pillar": "threshold",
       "status": "production",
       "published": true,
@@ -247,6 +247,15 @@
       "published": true,
       "docs": "https://docs.rs/confium-tc-frost-p256",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-p256"
+    },
+    {
+      "name": "confium-tc-frost-secp256k1",
+      "description": "FROST threshold signature with real Shamir and ECDSA over secp256k1",
+      "pillar": "threshold",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium-tc-frost-secp256k1",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-secp256k1"
     },
     {
       "name": "confium-tc-gg18",
@@ -385,7 +394,7 @@
     },
     {
       "name": "confium-verify-pqc",
-      "description": "Verify-only support for NIST on-ramp Round 3 PQC signature candidates (FAEST, MAYO, SQIsign)",
+      "description": "Verify-only support for NIST on-ramp Round 3 PQC signature candidates (FAEST, HAWK, MAYO, SQIsign) and FN-DSA (Falcon)",
       "pillar": "crypto",
       "status": "research",
       "published": false,

@@ -165,6 +165,7 @@ export const CRATE_PILLAR = {
   'confium-tc-frost-ml-dsa-65': 'threshold',
   'confium-tc-frost-ml-dsa-87': 'threshold',
   'confium-tc-frost-p256': 'threshold',
+  'confium-tc-frost-secp256k1': 'threshold',
   'confium-tc-gg18': 'threshold',
   'confium-tc-keys': 'threshold',
   'confium-tc-mayo': 'threshold',
