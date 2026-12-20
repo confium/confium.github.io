@@ -1,6 +1,6 @@
 ---
 title: "Capabilities"
-description: "Every shipped feature in Confium — classical (incl. brainpoolP512r1) and post-quantum threshold signing and KEM decapsulation, CFRG hybrid transport, RFC 9980 OpenPGP PQC via RNP 0.19, transparency logs, keyless OIDC ceremonies, five language bindings, and the Botan 3.14 8-interface plugin."
+description: "Every shipped feature in Confium — classical (incl. brainpoolP512r1 and secp256k1) and post-quantum threshold signing and KEM decapsulation, CFRG hybrid transport, RFC 9980 OpenPGP PQC via RNP 0.19, transparency logs, keyless OIDC ceremonies, five language bindings, and the Botan 3.14 8-interface plugin."
 order: 0
 group: start
 ---
@@ -14,11 +14,11 @@ code, verified against unmodified reference verifiers, and covered by CI.
 
 | Scheme | Standard | Trust grade | Highlights |
 |---|---|---|---|
-| **CMP20** (`P-256`, `P-384`, `P-521`, `brainpoolP512r1`) | FIPS 186-5 | DKG + computation | Non-interactive DKG (including 1-of-1), Paillier MtA, identifiable abort; brainpoolP512r1 (`classical-bsi-256`) cross-verified against the OpenSSL CLI |
+| **CMP20** (`P-256`, `P-384`, `P-521`, `brainpoolP512r1`, `secp256k1`) | FIPS 186-5 | DKG + computation | Non-interactive DKG (including 1-of-1), Paillier MtA, identifiable abort; brainpoolP512r1 (`classical-bsi-256`) cross-verified against the OpenSSL CLI; secp256k1 (`classical-secp256k1`) for blockchain custody |
 | **GG18** (`P-256`) | FIPS 186-5 | DKG + computation | Classic 4-round signing for legacy interop |
 | **FROST-Ed25519** & **FROST-Ed448** | RFC 8032 | DKG + computation | Two-round threshold EdDSA verified against RFC 8032 §7.4 vectors; FROST-P256 and FROST-secp256k1 Shamir + ECDSA primitives (`confium-tc-frost-{p256,secp256k1}`) |
 | **Shoup RSA** (`2048`, `3072`, `4096`) | RFC 8017 | Dealer + computation | PKCS#1 v1.5 and PSS partial signature combination mod N |
-| **Threshold ECDH** (`P-256`, `P-384`, `brainpoolP512r1`, `X25519`, `X448`) | NIST SP 800-56A / RFC 7748 / RFC 5639 | Computation (P-curves) / Control (X-curves) | Threshold key agreement backing CFRG hybrid KEMs |
+| **Threshold ECDH** (`P-256`, `P-384`, `P-521`, `brainpoolP512r1`, `X25519`, `X448`) | NIST SP 800-56A / RFC 7748 / RFC 5639 | Computation (P-curves) / Control (X-curves) | Threshold key agreement backing CFRG hybrid KEMs |
 | **ElGamal-P256** | — | DKG + computation | Threshold encryption KEM (`encapsulate` / `partial_decrypt` / `aggregate`) |
 | **Threshold BLS12-381** | `draft-irtf-cfrg-bls-signature` (Basic) | DKG + computation | Real BLS12-381 `min_pk` (48-byte G1 keys, 96-byte G2 signatures): RFC 9380 hash-to-curve, Shamir shares, Lagrange-weighted partial aggregation; outputs cross-checked against `blst`; native same-message aggregation |
 | **Batch signing & proactive refresh** | — | Computation | Amortized batch signing; Herzberg share rotation without key change |
@@ -35,6 +35,7 @@ document their exact trust assumptions in per-crate `SECURITY.md` notes.
 | **Threshold ML-KEM-512/768/1024** | FIPS 203, MPC-over-FO (`ePrint 2026/2220`) | Control + full computation + active SPDZ MACs | Control-grade dealer sharing, **full computation-grade MPC-over-FO decapsulation** (bit-sliced A2B, exact Barrett `Compress_d`, Boolean `Keccak-f[1600]`, `daBit` CBD, oblivious FO mux), **SPDZ `GF(2^64)` active MACs** (`2^-64` soundness), and **dealer-less Module-LWE DKG** over `hybrid://` |
 | **Threshold SLH-DSA** (all 12 sets) | FIPS 205, PRAWNS (`2026/2142`), Aker (`2026/2899`) | Control + computation (`mpc_prf`) | All twelve SHAKE/SHA2 parameter sets, joint-entropy DKG over `hybrid://`, and **computation-grade Boolean-MPC threshold-PRF signing** (`mpc_prf`) emitting bit-exact FIPS 205 signatures |
 | **Threshold MAYO** (`MAYO-1/2/3/5`) | NIST Round 3, `ePrint 2026/710` | Computation | Pure-Rust `GF(16)` Shamir + 4-round Beaver oblivious linear solve; cross-verified byte-for-byte against official NIST Round 3 C (`mayo-sys`) |
+| **Verify-only NIST on-ramp candidates** | NIST on-ramp Round 3 | Verify-only (`confium-verify-pqc`) | Standard-artifact verification for FAEST, HAWK, MAYO, MQOM, QR-UOV, SNOVA, SQIsign and UOV, plus FN-DSA (Falcon) — no signing path, by design |
 | **RFC 9980 composites** | RFC 9980 §5.3.1 | Computation / Hybrid | Atomic classical + PQC signatures (`ML-DSA-65+Ed25519`, `ML-DSA-87+Ed448`, `SLH-DSA`) with fail-closed component checks |
 | **CFRG Hybrid KEMs & `hybrid://` transport** | `draft-irtf-cfrg-concrete-hybrid-kems` | Hybrid PQ/T | Pluggable OCP `TransportCombiner` registry on `hybrid://`: `mlkem768` (default), `mlkem768-x25519` (`xwing`), `mlkem768-p256`, `mlkem1024-p384`, `mlkem1024-p521` |
 
@@ -43,7 +44,7 @@ document their exact trust assumptions in per-crate `SECURITY.md` notes.
 | Gate | Coverage |
 |---|---|
 | **NIST ACVP suite (`confium-acvp`)** | **177 official NIST ACVP vectors** running in CI: ML-DSA (39), ML-KEM (18), and all twelve FIPS 205 SLH-DSA parameter sets (120) |
-| **Shared conformance corpus** | 28-case cross-language signature verification corpus (incl. brainpoolP512r1) replayed in Rust, Python, Ruby, Node.js, and browser WASM |
+| **Shared conformance corpus** | 32-case cross-language signature verification corpus (incl. brainpoolP512r1 and secp256k1) replayed in Rust, Python, Ruby, Node.js, and browser WASM |
 | **NIST MPTS evaluation suite** | 13-scheme threshold PQC evaluation matrix (`confium-it --test mpts_pqc_evaluation`) measuring rounds, artifact sizes, and wall-clock latency |
 | **Shipped Artifact Audit** | Automated post-release & weekly audit installing published packages from crates.io, npm (with `npm audit signatures`), and RubyGems and replaying the corpus |
 | **Binding Surface Parity** | Generated `.pyi`, `.d.ts`, and `.rbs` surface inventories enforced in CI across all language bindings |
@@ -81,7 +82,7 @@ document their exact trust assumptions in per-crate `SECURITY.md` notes.
 | Surface | Install | Highlights |
 |---|---|---|
 | **Rust** | `cargo add confium-threshold` | Canonical API across 80+ crates (unsafe code forbidden or FFI-gated) |
-| **CLI (`confium`)** | `cargo install confium-cli` / `brew install confium/tap/confium` | `confium threshold keygen/profile-sign/verify --profile classical-128/192/256 \| classical-bsi-256 \| pqc-128/192/256`, `profiles`, `doctor`, `log` |
+| **CLI (`confium`)** | `cargo install confium-cli` / `brew install confium/tap/confium` | `confium threshold keygen/profile-sign/verify --profile classical-128/192/256 \| classical-bsi-256 \| classical-secp256k1 \| pqc-128/192/256`, `profiles`, `doctor`, `log` |
 | **WASM (`@confium/confium-wasm`)** | `npm install @confium/confium-wasm` | Multi-variant (`web`/`bundler`/`node`), `wasm-opt -O3`, TypeScript facade, tree-shakable subpath exports (`./pqc`, `./transparency`, `./signatif`, `./pki`, `./composite`), 8 CI size budgets |
 | **Ruby (`confium`)** | `gem install confium` | Native `rb_sys` + `magnus` extension: full TC, PKI, transparency, real OTS client, `Cmp20.verify` + `MlDsa.verify` |
 | **Python (`confium`)** | PyO3 native extension | Composite, transparency, PKI, attributes, `Cmp20.verify` + `MlDsa.verify` |
