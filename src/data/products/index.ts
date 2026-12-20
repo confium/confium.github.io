@@ -30,6 +30,7 @@ export const products: Product[] = [
       'confium-tc-cmp20',
       'confium-tc-gg18',
       'confium-tc-frost-p256',
+      'confium-tc-frost-secp256k1',
       'confium-tc-frost-ed25519',
       'confium-tc-frost-ed448',
       'confium-tc-ml-dsa',

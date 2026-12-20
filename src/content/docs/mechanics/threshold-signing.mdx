@@ -67,6 +67,7 @@ Every scheme goes through the same lifecycle:
 | `confium-tc-gg18` | threshold ECDSA — P-256 | 4-round GG18 structure (three signing rounds plus its MtA sub-round). |
 | `confium-tc-frost-ed25519` / `-ed448` | FROST threshold EdDSA | 2-round DKG + 3-round signing driver in the crate. |
 | `confium-tc-frost-p256` | FROST threshold ECDSA — P-256 | Shamir sharing + ECDSA aggregation. |
+| `confium-tc-frost-secp256k1` | FROST threshold ECDSA — secp256k1 | Shamir sharing + secp256k1 ECDSA aggregation. |
 | `confium-tc-ml-dsa` | threshold ML-DSA-44/65/87 (FIPS 204) | 5-round masked aggregation, plus TALUS one-round online signing from offline BCC presignatures. Dealer-less Module-LWE Feldman VSS DKG. |
 | `confium-tc-ml-kem` | threshold ML-KEM-512/768/1024 (FIPS 203) | Dealer sharing + T-of-N controlled decapsulation; computation-grade MPC-over-FO decapsulation with SPDZ GF(2^64) MACs. |
 | `confium-tc-slh-dsa` | threshold SLH-DSA (FIPS 205) | Dealer sharing of the signing seed + PRAWNS/Aker Boolean-MPC threshold-PRF signing. |
