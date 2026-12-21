@@ -38,7 +38,7 @@ release.
 ```javascript
 // .github/actions/sign-release/index.js
 const core = require("@actions/core");
-const { CompositeSignature, Transparency } = require("confium");
+const { CompositeSignature, Transparency } = require("@confium/confium");
 const { execSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
 

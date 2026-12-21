@@ -27,7 +27,7 @@
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.3",
     "@astrojs/vue": "7.0.1",
-    "@confium/confium-wasm": "^0.10.13",
+    "@confium/confium": "^0.10.15",
     "@tailwindcss/typography": "0.5.20",
     "@tailwindcss/vite": "4.3.3",
     "astro": "^7.4.14",

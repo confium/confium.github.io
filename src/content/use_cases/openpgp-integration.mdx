@@ -99,7 +99,7 @@ Use the standalone packages:
 pip install confium py-rnp
 
 # WASM (browser / Node.js)
-npm install confium @rnpgp/rnp
+npm install @confium/confium @rnpgp/rnp
 ```
 
 Each package has its own scope:
@@ -108,7 +108,7 @@ Each package has its own scope:
 | --- | --- |
 | `confium` | Composite verify/sign, transparency, PKI parse + CMS build, attributes DSL |
 | `py-rnp` | Full RFC 9580 OpenPGP in Python |
-| `confium/wasm` | Browser-side verifier (composite, transparency, attributes) |
+| `@confium/confium/wasm` | Browser-side verifier (composite, transparency, attributes) |
 | `@rnpgp/rnp` | Full RFC 9580 OpenPGP in the browser |
 
 ## See also

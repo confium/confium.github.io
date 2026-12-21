@@ -1,7 +1,7 @@
 ---
 name: Node.js
 description: "Server-side Node.js bindings for Confium. Composite sign + verify, transparency, PKI + CMS, threshold sessions. Uses NAPI — no CGo, no Python, no separate runtime. The signing surface that WASM (verifier-only) deliberately omits."
-install_command: "npm install confium"
+install_command: "npm install @confium/confium"
 docs_repo: "github.com/confium/confium"
 docs_ref: "main"
 docs_subtree: "docs/bindings"
@@ -14,7 +14,7 @@ bindings — full parity across all three.
 
 ## Why Node.js when WASM exists?
 
-The WASM verifier (`confium/wasm`, the same npm package) is
+The WASM verifier (`@confium/confium/wasm`, the same npm package) is
 **verifier-only by design** — browsers verify, servers sign.
 Node.js is server-side. This binding exposes the *signing*
 surface for Node consumers:
@@ -24,7 +24,7 @@ surface for Node consumers:
 - Scheduled-ceremony workers (cron jobs that re-share or refresh)
 - Adapter backends (a PKCS#11 server written in Node)
 
-For in-browser verification, use `confium/wasm`. For
+For in-browser verification, use `@confium/confium/wasm`. For
 server-side signing in Node, use `confium`. Same
 project, one package, two surfaces.
 
@@ -42,7 +42,7 @@ project, one package, two surfaces.
 ## Install
 
 ```sh
-npm install confium
+npm install @confium/confium
 ```
 
 Pre-built wheels ship for:
@@ -57,7 +57,7 @@ pre-compiled via NAPI.
 ## Sign a release artifact
 
 ```javascript
-const { CompositeSignature } = require("confium");
+const { CompositeSignature } = require("@confium/confium");
 const { readFileSync } = require("node:fs");
 
 const artifact = readFileSync("./dist/package.tgz");
@@ -85,7 +85,7 @@ console.log(result.valid); // true
 ## Use the threshold protocols
 
 ```javascript
-const { Cmp20 } = require("confium");
+const { Cmp20 } = require("@confium/confium");
 
 const session = new Cmp20.Session({
   coordinatorUrl: "tcp://coordinator.internal:7443",
@@ -105,4 +105,4 @@ console.log("threshold signature:", sig.toHex());
 - [Polyglot verification](/use-cases/polyglot-verification/) —
   for Node consumers that just need to verify, the JSON-RPC
   daemon may be simpler than a native binding.
-- [confium on npm](https://www.npmjs.com/package/confium).
+- [confium on npm](https://www.npmjs.com/package/@confium/confium).

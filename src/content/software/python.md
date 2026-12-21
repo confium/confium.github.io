@@ -94,7 +94,7 @@ archive_record = record.to_der()  # RFC 4998 ERS envelope
 
 - **PKCS#11 / OpenSSL / JCE adapters**. Those are Rust-side
   server processes; Python verifies what they produce.
-- **Browser-side verification**. Use `confium/wasm` for
+- **Browser-side verification**. Use `@confium/confium/wasm` for
   in-browser composite / transparency / attributes verification.
 
 ## See also

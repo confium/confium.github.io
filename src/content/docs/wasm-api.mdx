@@ -1,6 +1,6 @@
 ---
 title: WASM API reference
-description: "The multi-variant confium/wasm package — browser, bundler, and Node.js verifier with TypeScript facade, tree-shakable subpath exports, PQC ML-DSA + ECDSA verification, and transparency/SIGNATIF proofs."
+description: "The multi-variant @confium/confium/wasm package — browser, bundler, and Node.js verifier with TypeScript facade, tree-shakable subpath exports, PQC ML-DSA + ECDSA verification, and transparency/SIGNATIF proofs."
 audience: developer
 order: 22
 group: reference
@@ -8,7 +8,7 @@ group: reference
 
 # WASM API reference
 
-`confium/wasm` is the browser, bundler, and Node.js verifier
+`@confium/confium/wasm` is the browser, bundler, and Node.js verifier
 package. It compiles the same Rust verification crates (`confium-composite`,
 `confium-transparency`, `confium-signatif`, `confium-pki`,
 `confium-attributes`, `confium-verify-pqc`) to WebAssembly optimized
@@ -18,10 +18,10 @@ threshold ceremonies stay on the server.
 ## Install
 
 ```sh
-npm install confium
+npm install @confium/confium
 ```
 
-`confium/wasm` ships a **multi-variant package** (`web`,
+`@confium/confium/wasm` ships a **multi-variant package** (`web`,
 `bundler`, and `node` targets) resolved automatically through its
 conditional `package.json` `exports` map — one install works in Vite,
 Webpack, native browser ESM, and Node.js (both ESM and CJS).
@@ -32,11 +32,11 @@ Import only the verification subsystem you need; CI enforces eight
 per-subsystem gzip size budgets on every PR:
 
 ```typescript
-import { verifyMlDsa, verifyEcdsa } from "confium/wasm/pqc";
-import { verifyInclusionProof, verifyConsistencyProof } from "confium/wasm/transparency";
-import { verifyArtifact } from "confium/wasm/signatif";
-import { verifyComposite } from "confium/wasm/composite";
-import { parseCertificate } from "confium/wasm/pki";
+import { verifyMlDsa, verifyEcdsa } from "@confium/confium/wasm/pqc";
+import { verifyInclusionProof, verifyConsistencyProof } from "@confium/confium/wasm/transparency";
+import { verifyArtifact } from "@confium/confium/wasm/signatif";
+import { verifyComposite } from "@confium/confium/wasm/composite";
+import { parseCertificate } from "@confium/confium/wasm/pki";
 ```
 
 ## Post-quantum and classical signature verification (`./pqc`)
@@ -46,7 +46,7 @@ covering `CMP20-ECDSA-P256/P384/P521` and `ML-DSA-44/65/87` — live in
 both Node.js and the interactive [Confium Playground](/playground/).
 
 ```typescript
-import { init, verifyMlDsa, verifyEcdsa } from "confium/wasm/pqc";
+import { init, verifyMlDsa, verifyEcdsa } from "@confium/confium/wasm/pqc";
 
 await init();
 
@@ -60,7 +60,7 @@ const okClassical = verifyEcdsa("P-256", publicKeyBytes, messageBytes, signature
 ## Transparency log proofs (`./transparency`)
 
 ```typescript
-import { init, MerkleTree, verifyInclusionProof } from "confium/wasm/transparency";
+import { init, MerkleTree, verifyInclusionProof } from "@confium/confium/wasm/transparency";
 
 await init();
 
@@ -79,7 +79,7 @@ const valid = verifyInclusionProof(
 ## Composite signatures & SIGNATIF (`./composite`, `./signatif`)
 
 ```typescript
-import { init, CompositeSignature } from "confium/wasm/composite";
+import { init, CompositeSignature } from "@confium/confium/wasm/composite";
 
 await init();
 
@@ -108,4 +108,4 @@ vectors against the installed registry tarball.
 
 - [Polyglot verification use case](/use-cases/polyglot-verification/)
 - [WASM binding source](https://github.com/confium/confium/tree/main/crates/confium-wasm)
-- [confium/wasm on npm](https://www.npmjs.com/package/confium)
+- [@confium/confium/wasm on npm](https://www.npmjs.com/package/@confium/confium)
