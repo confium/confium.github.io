@@ -18,7 +18,7 @@ prior threshold-cryptography knowledge required.
 | --- | --- | --- |
 | **[Python](#python)** | Web apps, data pipelines, scripts | `pip install confium` |
 | **[Ruby](#ruby)** | Rails, Sinatra, ops automation | `gem install confium` |
-| **[Rust](#rust)** | Embedded use, max performance, the engine itself | `cargo add confium-core` |
+| **[Rust](#rust)** | Embedded use, max performance, the engine itself | `cargo add confium` |
 | **[WASM (browser)](#wasm-browser)** | In-browser verification — ship to clients | `npm install @confium/confium` |
 | **[JSON-RPC daemon](#json-rpc-daemon)** | Any language — Go, Java, shell, anything that speaks HTTP | `cargo install confium-daemon` |
 
@@ -121,7 +121,7 @@ puts "anchored at sequence #{seq}, root #{tree.root.unpack1('H*')}"
 ### 1. Add the dependency
 
 ```sh
-cargo add confium-core
+cargo add confium
 cargo add confium-composite
 ```
 

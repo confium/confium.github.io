@@ -25,7 +25,7 @@ const tabs: Tab[] = [
   {
     id: 'rust',
     label: 'Rust',
-    command: 'cargo add confium-core',
+    command: 'cargo add confium',
     hint: 'Add the engine to your Cargo.toml workspace.',
   },
   {

@@ -654,6 +654,15 @@
       "source": "https://github.com/confium/confium/tree/main/crates/confium-verify-server"
     },
     {
+      "name": "confium",
+      "description": "Confium — multi-stakeholder threshold cryptography framework: the one crate to add, with use-case features",
+      "pillar": "products",
+      "status": "production",
+      "published": true,
+      "docs": "https://docs.rs/confium",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium"
+    },
+    {
       "name": "confium-keyless",
       "description": "Confium Keyless product facade — OIDC-based keyless threshold signing",
       "pillar": "products",

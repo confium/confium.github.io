@@ -82,10 +82,10 @@ export interface RegistryPackage {
 export const registryPackages: RegistryPackage[] = [
   {
     registry: 'crates.io',
-    pkg: 'confium-*',
-    url: 'https://crates.io/crates/confium-core',
-    install: 'cargo add confium-core',
-    note: 'The Rust engine workspace — published crates link to docs.rs from the crate catalogue.',
+    pkg: 'confium',
+    url: 'https://crates.io/crates/confium',
+    install: 'cargo add confium',
+    note: 'The single user-facing crate with use-case features; the workspace crates link to docs.rs from the crate catalogue.',
   },
   {
     registry: 'npm',
@@ -96,14 +96,14 @@ export const registryPackages: RegistryPackage[] = [
   },
   {
     registry: 'PyPI',
-    pkg: '@confium/confium',
+    pkg: 'confium',
     url: 'https://pypi.org/project/confium/',
     install: 'pip install confium',
     note: 'Python bindings — PyO3 abi3 wheels for Linux, macOS and Windows plus an sdist.',
   },
   {
     registry: 'RubyGems',
-    pkg: '@confium/confium',
+    pkg: 'confium',
     url: 'https://rubygems.org/gems/confium',
     install: 'gem install confium',
     note: 'Ruby bindings — precompiled native gems for seven platforms.',
@@ -186,9 +186,9 @@ export interface Binding {
 export const bindings: Binding[] = [
   {
     language: 'Rust',
-    pkg: 'confium-* workspace crates',
+    pkg: 'confium',
     registry: 'crates.io',
-    install: 'cargo add confium-core',
+    install: 'cargo add confium',
     url: '/ecosystem/crates/',
     repo: 'confium/confium',
     repoUrl: 'https://github.com/confium/confium',
@@ -196,7 +196,7 @@ export const bindings: Binding[] = [
   },
   {
     language: 'Python',
-    pkg: '@confium/confium',
+    pkg: 'confium',
     registry: 'PyPI',
     install: 'pip install confium',
     url: 'https://pypi.org/project/confium/',
@@ -206,7 +206,7 @@ export const bindings: Binding[] = [
   },
   {
     language: 'Ruby',
-    pkg: '@confium/confium',
+    pkg: 'confium',
     registry: 'RubyGems',
     install: 'gem install confium',
     url: 'https://rubygems.org/gems/confium',
