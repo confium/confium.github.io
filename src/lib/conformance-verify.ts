@@ -94,7 +94,7 @@ export function verifySingleVector(
       vk.free?.();
     }
   }
-  throw new Error(`loaded @confium/confium-wasm build does not expose verifier for ${scheme}`);
+  throw new Error(`loaded confium/wasm build does not expose verifier for ${scheme}`);
 }
 
 export function replayConformanceFixture(

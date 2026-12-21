@@ -1,6 +1,6 @@
 ---
 title: Node.js release pipeline
-description: Sign npm packages, Docker images, and build artifacts in a Node.js release pipeline. No Python, no Ruby, no out-of-process daemon — pure JavaScript via @confium/confium-node.
+description: Sign npm packages, Docker images, and build artifacts in a Node.js release pipeline. No Python, no Ruby, no out-of-process daemon — pure JavaScript via confium.
 mode: 2
 order: 27
 ---
@@ -15,7 +15,7 @@ adding threshold signing to a JS pipeline meant either:
 2. Calling the JSON-RPC daemon over a socket (correct, but
    another service to operate).
 
-`@confium/confium-node` adds a third option: **sign in-process
+`confium` adds a third option: **sign in-process
 from JavaScript**. No shell-out, no IPC, one runtime.
 
 ## What changed
@@ -38,7 +38,7 @@ release.
 ```javascript
 // .github/actions/sign-release/index.js
 const core = require("@actions/core");
-const { CompositeSignature, Transparency } = require("@confium/confium-node");
+const { CompositeSignature, Transparency } = require("confium");
 const { execSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
 
@@ -85,7 +85,7 @@ run().catch((e) => core.setFailed(e.message));
 You can. For teams that already operate `confiumd` in their
 CI cluster, the daemon is simpler — one process, many consumers.
 
-`@confium/confium-node` is for teams that don't want to operate
+`confium` is for teams that don't want to operate
 a daemon in CI. The signing key lives in a CI secret; the
 signature is produced in the same Node process that's already
 running the release. Fewer moving parts.

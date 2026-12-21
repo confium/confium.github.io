@@ -11,7 +11,7 @@ const product = getProduct('verify')!;
     <h3 class="text-xl font-bold mb-4">Verify a composite signature</h3>
     <LanguageTabs tabs={[{id:'ts',label:'TypeScript'},{id:'python',label:'Python'},{id:'ruby',label:'Ruby'},{id:'bash',label:'HTTP'}]}>
       <div slot="ts" class="mt-4">
-        <pre class="bg-gray-900 text-gray-100 p-4 rounded text-sm overflow-x-auto"><code>&#123;`import init, &#123; CompositeSignature &#125; from '@confium/confium-wasm';
+        <pre class="bg-gray-900 text-gray-100 p-4 rounded text-sm overflow-x-auto"><code>&#123;`import init, &#123; CompositeSignature &#125; from 'confium/wasm';
 await init();
 
 const sig = new CompositeSignature(components);

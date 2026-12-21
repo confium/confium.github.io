@@ -56,7 +56,7 @@ puts "anchored at sequence #{seq}"
 ### Node.js — sign in a release pipeline
 
 ```javascript
-const { CompositeSignature } = require("@confium/confium-node");
+const { CompositeSignature } = require("confium");
 
 const sig = CompositeSignature.sign_ed25519({
   message: Buffer.from("release-artifact-bytes"),
@@ -70,7 +70,7 @@ console.log(sig.signature.toString("hex"));
 ### Browser (WASM) — verify a composite signature
 
 ```javascript
-import init, { CompositeSignature } from "@confium/confium-wasm";
+import init, { CompositeSignature } from "confium/wasm";
 
 await init();
 

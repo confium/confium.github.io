@@ -39,7 +39,7 @@ Quickstart: walk through threshold signing with FROST-P256 →
 ## WASM
 
 ```sh
-npm install @confium/confium-wasm
+npm install confium
 ```
 
 Browser / Node.js verifier for composite signatures, transparency
@@ -49,7 +49,7 @@ package is **verifier-only** — it cannot sign.
 Quickstart: load a composite signature and verify it in the browser:
 
 ```javascript
-import init, { CompositeSignature } from "@confium/confium-wasm";
+import init, { CompositeSignature } from "confium/wasm";
 await init();
 const sig = CompositeSignature.from_json(jsonString);
 const result = sig.verify(messageBytes, {

@@ -54,7 +54,7 @@ conventions, same install patterns:
 |---|---|---|
 | **Ruby** | `gem install confium` | `gem install ruby-rnp` |
 | **Python** | `pip install confium` | `pip install py-rnp` |
-| **WASM** | `npm install @confium/confium-wasm` | `npm install @rnpgp/rnp` |
+| **WASM** | `npm install confium` | `npm install @rnpgp/rnp` |
 | **Rust** | `cargo add confium-core` | `cargo add rnp-rs` |
 
 The Ruby binding of Confium takes this one step further — read on.
@@ -115,10 +115,10 @@ Python and WASM don't hard-bundle. Use the standalone packages:
 pip install confium py-rnp
 
 # WASM (browser / Node.js)
-npm install @confium/confium-wasm @rnpgp/rnp
+npm install confium @rnpgp/rnp
 ```
 
-- `@confium/confium-wasm` — transparency log verification,
+- `confium/wasm` — transparency log verification,
   composite signature verification, attribute predicate
   evaluation. Verifier-only by design.
 - `@rnpgp/rnp` — full OpenPGP (RFC 9580) in the browser.
@@ -147,7 +147,7 @@ single envelope; they're not standard OpenPGP signatures.
 
 Not directly. Confium composite signatures and OpenPGP
 signatures are different formats. To verify a Confium signature
-in a browser, use `@confium/confium-wasm`. To verify an OpenPGP
+in a browser, use `confium/wasm`. To verify an OpenPGP
 signature in a browser, use `@rnpgp/rnp`. Each verifies its own
 format.
 

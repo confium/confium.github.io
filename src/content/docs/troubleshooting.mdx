@@ -45,13 +45,13 @@ confium-core = { git = "https://github.com/confium/confium.git", branch = "main"
 
 ### WASM package fails to load in the browser
 
-The `@confium/confium-wasm` package targets `wasm32-unknown-unknown`
+The `confium/wasm` package targets `wasm32-unknown-unknown`
 with `wasm-bindgen`. Make sure you:
 
 1. Initialize before use: `await init();`.
 2. Use the right import form for your bundler:
    ```javascript
-   import init, { CompositeSignature } from "@confium/confium-wasm";
+   import init, { CompositeSignature } from "confium/wasm";
    ```
 3. Add the right Content-Type headers if self-hosting:
    `application/wasm`.
@@ -149,7 +149,7 @@ Confium call.
 
 ### Bundle size is too large
 
-The `@confium/confium-wasm` package has per-subsystem Cargo
+The `confium/wasm` package has per-subsystem Cargo
 features. Tree-shake to just what you need:
 
 ```toml
@@ -163,7 +163,7 @@ default = ["verify-composite", "verify-transparency", "verify-attributes", "veri
 ```
 
 In npm, use the tree-shakable subpath exports
-(`@confium/confium-wasm/composite`, etc.).
+(`confium/wasm/composite`, etc.).
 
 ## Operations
 
