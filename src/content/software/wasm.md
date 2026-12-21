@@ -1,11 +1,11 @@
 ---
 name: WASM
-description: Multi-variant browser, bundler, and Node.js verifier (confium/wasm). Tree-shakable subpath exports for PQC ML-DSA, ECDSA, composite signatures, transparency proofs, SIGNATIF, attributes, X.509, and CMS.
-install_command: "npm install confium"
+description: Multi-variant browser, bundler, and Node.js verifier (@confium/confium/wasm). Tree-shakable subpath exports for PQC ML-DSA, ECDSA, composite signatures, transparency proofs, SIGNATIF, attributes, X.509, and CMS.
+install_command: "npm install @confium/confium"
 weight: 3
 ---
 
-`confium/wasm` ships a multi-variant (`web`, `bundler`, and
+`@confium/confium/wasm` ships a multi-variant (`web`, `bundler`, and
 `node`) WebAssembly verifier optimized with `wasm-opt -O3` and wrapped
 in an ergonomic TypeScript facade with conditional subpath exports
 (`./pqc`, `./transparency`, `./signatif`, `./composite`, `./pki`).

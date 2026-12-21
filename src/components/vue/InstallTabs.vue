@@ -31,7 +31,7 @@ const tabs: Tab[] = [
   {
     id: 'wasm',
     label: 'WASM',
-    command: 'npm install confium',
+    command: 'npm install @confium/confium',
     hint: 'Browser / Node.js verifier (composite, transparency, PKI).',
   },
   {

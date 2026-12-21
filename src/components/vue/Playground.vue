@@ -36,7 +36,7 @@
       <p class="explainer">
         Verify fixtures from the shared Confium conformance corpus (CMP20 ECDSA P-256/384/521 and
         Threshold ML-DSA-44/65/87) directly inside your browser using the published
-        <code>@confium/confium-wasm</code> package.
+        <code>@confium/confium/wasm</code> package.
       </p>
 
       <div class="controls">
@@ -261,7 +261,7 @@ const dp = reactive({
 onMounted(async () => {
   try {
     // Dynamic import so the playground page doesn't ship WASM to other pages.
-    wasmModule = await import('@confium/confium-wasm');
+    wasmModule = await import('@confium/confium/wasm');
     if (typeof wasmModule.default === 'function') {
       await wasmModule.default();
     }
@@ -397,7 +397,7 @@ async function proveInclusion(seq: number) {
         treeSize: transparency.entries.length,
         merkleRoot: 'sha256:' + bytesToHex(root),
         verified,
-        engine: `@confium/confium-wasm@${wasmVersion.value || 'wasm'}`,
+        engine: `@confium/confium@${wasmVersion.value || 'wasm'} (wasm)`,
       },
       null,
       2,
