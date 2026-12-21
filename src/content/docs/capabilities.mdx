@@ -83,8 +83,8 @@ document their exact trust assumptions in per-crate `SECURITY.md` notes.
 |---|---|---|
 | **Rust** | `cargo add confium-threshold` | Canonical API across 80+ crates (unsafe code forbidden or FFI-gated) |
 | **CLI (`confium`)** | `cargo install confium-cli` / `brew install confium/tap/confium` | `confium threshold keygen/profile-sign/verify --profile classical-128/192/256 \| classical-bsi-256 \| classical-secp256k1 \| pqc-128/192/256`, `profiles`, `doctor`, `log` |
-| **WASM (`@confium/confium-wasm`)** | `npm install @confium/confium-wasm` | Multi-variant (`web`/`bundler`/`node`), `wasm-opt -O3`, TypeScript facade, tree-shakable subpath exports (`./pqc`, `./transparency`, `./signatif`, `./pki`, `./composite`), 8 CI size budgets |
+| **WASM (`confium/wasm`)** | `npm install confium` | Multi-variant (`web`/`bundler`/`node`), `wasm-opt -O3`, TypeScript facade, tree-shakable subpath exports (`./pqc`, `./transparency`, `./signatif`, `./pki`, `./composite`), 8 CI size budgets |
 | **Ruby (`confium`)** | `gem install confium` | Native `rb_sys` + `magnus` extension: full TC, PKI, transparency, real OTS client, `Cmp20.verify` + `MlDsa.verify` |
 | **Python (`confium`)** | PyO3 native extension | Composite, transparency, PKI, attributes, `Cmp20.verify` + `MlDsa.verify` |
-| **Node.js (`@confium/confium-node`)** | napi-rs native addon | Server-side threshold, PKI, transparency, `Cmp20.verify` |
+| **Node.js (`confium`)** | napi-rs native addon | Server-side threshold, PKI, transparency, `Cmp20.verify` |
 | **Go** | `confium-go` | cgo scaffold |

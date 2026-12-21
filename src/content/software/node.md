@@ -1,22 +1,21 @@
 ---
 name: Node.js
 description: "Server-side Node.js bindings for Confium. Composite sign + verify, transparency, PKI + CMS, threshold sessions. Uses NAPI — no CGo, no Python, no separate runtime. The signing surface that WASM (verifier-only) deliberately omits."
-install_command: "npm install @confium/confium-node"
+install_command: "npm install confium"
 docs_repo: "github.com/confium/confium"
 docs_ref: "main"
 docs_subtree: "docs/bindings"
 weight: 4
 ---
 
-`@confium/confium-node` is the server-side Node.js binding for
+`confium` is the server-side Node.js binding for
 Confium. Wraps the same Rust crates as the Ruby and Python
 bindings — full parity across all three.
 
 ## Why Node.js when WASM exists?
 
-The companion package
-[`@confium/confium-wasm`](https://www.npmjs.com/package/@confium/confium-wasm)
-is **verifier-only by design** — browsers verify, servers sign.
+The WASM verifier (`confium/wasm`, the same npm package) is
+**verifier-only by design** — browsers verify, servers sign.
 Node.js is server-side. This binding exposes the *signing*
 surface for Node consumers:
 
@@ -25,9 +24,9 @@ surface for Node consumers:
 - Scheduled-ceremony workers (cron jobs that re-share or refresh)
 - Adapter backends (a PKCS#11 server written in Node)
 
-For in-browser verification, use `@confium/confium-wasm`. For
-server-side signing in Node, use `@confium/confium-node`. Same
-project, two roles, two packages.
+For in-browser verification, use `confium/wasm`. For
+server-side signing in Node, use `confium`. Same
+project, one package, two surfaces.
 
 ## What's covered
 
@@ -43,7 +42,7 @@ project, two roles, two packages.
 ## Install
 
 ```sh
-npm install @confium/confium-node
+npm install confium
 ```
 
 Pre-built wheels ship for:
@@ -58,7 +57,7 @@ pre-compiled via NAPI.
 ## Sign a release artifact
 
 ```javascript
-const { CompositeSignature } = require("@confium/confium-node");
+const { CompositeSignature } = require("confium");
 const { readFileSync } = require("node:fs");
 
 const artifact = readFileSync("./dist/package.tgz");
@@ -86,7 +85,7 @@ console.log(result.valid); // true
 ## Use the threshold protocols
 
 ```javascript
-const { Cmp20 } = require("@confium/confium-node");
+const { Cmp20 } = require("confium");
 
 const session = new Cmp20.Session({
   coordinatorUrl: "tcp://coordinator.internal:7443",
@@ -106,4 +105,4 @@ console.log("threshold signature:", sig.toHex());
 - [Polyglot verification](/use-cases/polyglot-verification/) —
   for Node consumers that just need to verify, the JSON-RPC
   daemon may be simpler than a native binding.
-- [@confium/confium-node on npm](https://www.npmjs.com/package/@confium/confium-node).
+- [confium on npm](https://www.npmjs.com/package/confium).

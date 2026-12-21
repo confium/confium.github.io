@@ -19,7 +19,7 @@ prior threshold-cryptography knowledge required.
 | **[Python](#python)** | Web apps, data pipelines, scripts | `pip install confium` |
 | **[Ruby](#ruby)** | Rails, Sinatra, ops automation | `gem install confium` |
 | **[Rust](#rust)** | Embedded use, max performance, the engine itself | `cargo add confium-core` |
-| **[WASM (browser)](#wasm-browser)** | In-browser verification — ship to clients | `npm install @confium/confium-wasm` |
+| **[WASM (browser)](#wasm-browser)** | In-browser verification — ship to clients | `npm install confium` |
 | **[JSON-RPC daemon](#json-rpc-daemon)** | Any language — Go, Java, shell, anything that speaks HTTP | `cargo install confium-daemon` |
 
 ## Python
@@ -152,13 +152,13 @@ println!("valid: {}", result.is_ok());
 ### 1. Install
 
 ```sh
-npm install @confium/confium-wasm
+npm install confium
 ```
 
 ### 2. Verify a composite signature in the browser
 
 ```javascript
-import init, { CompositeSignature } from "@confium/confium-wasm";
+import init, { CompositeSignature } from "confium/wasm";
 
 await init();  // load the WASM module
 
@@ -173,7 +173,7 @@ console.log("valid:", result.valid);  // → true
 ### 3. Tree-shake to just what you need
 
 ```ts
-import { verifyComposite } from "@confium/confium-wasm/composite";
+import { verifyComposite } from "confium/wasm/composite";
 ```
 
 The package has tree-shakable subpath exports (`./composite`, `./transparency`,
@@ -181,7 +181,7 @@ The package has tree-shakable subpath exports (`./composite`, `./transparency`,
 
 ### 4. Next
 
-- [@confium/confium-wasm on npm](https://www.npmjs.com/package/@confium/confium-wasm).
+- [confium/wasm on npm](https://www.npmjs.com/package/confium).
 - WASM is **verifier-only by design**. Browsers verify;
   servers sign.
 

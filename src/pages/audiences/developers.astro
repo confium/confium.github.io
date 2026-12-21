@@ -48,7 +48,7 @@ import InstallTabs from '../../components/vue/InstallTabs.vue';
             <td>Browser / Node.js verifier. Composite sigs, transparency proofs, X.509 / CMS parsing.</td>
             <td>No</td>
             <td>Yes</td>
-            <td><code>npm install @confium/confium-wasm</code></td>
+            <td><code>npm install confium</code></td>
           </tr>
         </tbody>
       </table>
@@ -151,7 +151,7 @@ println!("der: &#123;&#125;, fixed: &#123;&#125;", sig.der.len(), sig.fixed.len(
 
     <Reveal>
       <h2>Five-minute quickstart: WASM verifier in a browser</h2>
-      <pre><code class="language-javascript" set:html={`import init, { CompositeSignature } from "@confium/confium-wasm";
+      <pre><code class="language-javascript" set:html={`import init, { CompositeSignature } from "confium/wasm";
 
 await init();
 
