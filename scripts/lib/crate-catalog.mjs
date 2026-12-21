@@ -104,6 +104,7 @@ export const PILLARS = [
  * dropping it from the catalogue.
  */
 export const CRATE_PILLAR = {
+  'confium': 'products',
   'confium-attributes': 'crypto',
   'confium-api': 'engine',
   'confium-bp512': 'crypto',
@@ -119,6 +120,7 @@ export const CRATE_PILLAR = {
   'confium-daemon': 'surfaces',
   'confium-deployment': 'ops',
   'confium-hybrid-kem': 'threshold',
+  'confium-hqc': 'threshold',
   'confium-jce-provider': 'adapters',
   'confium-keyless': 'products',
   'confium-log-monitor': 'transparency',
