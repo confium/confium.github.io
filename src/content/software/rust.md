@@ -1,7 +1,7 @@
 ---
 name: Rust
-description: Native Rust workspace — 82 crates spanning the engine, threshold protocols, PKI, storage, adapters, transparency, and the six product facades.
-install_command: "cargo add confium-core"
+description: Native Rust workspace — 85 crates spanning the engine, threshold protocols, PKI, storage, adapters, transparency, and the six product facades.
+install_command: "cargo add confium"
 docs_repo: "github.com/confium/confium"
 docs_ref: "main"
 docs_subtree: "docs"
