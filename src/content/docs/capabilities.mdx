@@ -81,7 +81,7 @@ document their exact trust assumptions in per-crate `SECURITY.md` notes.
 
 | Surface | Install | Highlights |
 |---|---|---|
-| **Rust** | `cargo add confium` | One user-facing crate with use-case features (`threshold`, `pki`, `transparency`, `signatif`, …); the 85-crate workspace is its modules (unsafe code forbidden or FFI-gated) |
+| **Rust** | `cargo add confium` | One user-facing crate with use-case features (`threshold`, `pki`, `transparency`, `signatif`, …); the 86-crate workspace is its modules (unsafe code forbidden or FFI-gated) |
 | **CLI (`confium`)** | `cargo install confium-cli` / `brew install confium/tap/confium` | `confium threshold keygen/profile-sign/verify --profile classical-128/192/256 \| classical-bsi-256 \| classical-secp256k1 \| pqc-128/192/256`, `profiles`, `doctor`, `log` |
 | **WASM (`@confium/confium/wasm`)** | `npm install @confium/confium` | Multi-variant (`web`/`bundler`/`node`), `wasm-opt -O3`, TypeScript facade, tree-shakable subpath exports (`./pqc`, `./transparency`, `./signatif`, `./pki`, `./composite`), 8 CI size budgets |
 | **Ruby (`confium`)** | `gem install confium` | Native `rb_sys` + `magnus` extension: full TC, PKI, transparency, real OTS client, `Cmp20.verify` + `MlDsa.verify` |

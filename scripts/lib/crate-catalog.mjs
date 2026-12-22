@@ -132,6 +132,7 @@ export const CRATE_PILLAR = {
   'confium-net-quic': 'network',
   'confium-net-tcp': 'network',
   'confium-net-ws': 'network',
+  'confium-go-bridge': 'surfaces',
   'confium-node': 'surfaces',
   'confium-observability': 'services',
   'confium-oidc': 'services',
