@@ -717,6 +717,15 @@
       "source": "https://github.com/confium/confium/tree/main/crates/confium-daemon"
     },
     {
+      "name": "confium-go-bridge",
+      "description": "C ABI bridge static library for the Confium Go bindings",
+      "pillar": "surfaces",
+      "status": "production",
+      "published": false,
+      "docs": "https://github.com/confium/confium/tree/main/crates/confium-go-bridge",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-go-bridge"
+    },
+    {
       "name": "confium-node",
       "description": "Node.js bindings for the Confium threshold cryptography framework",
       "pillar": "surfaces",
