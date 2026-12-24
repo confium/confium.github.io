@@ -1,5 +1,5 @@
 {
-  "workspaceVersion": "0.10.15",
+  "workspaceVersion": "0.10.20",
   "pillars": [
     {
       "id": "engine",
@@ -403,7 +403,7 @@
     },
     {
       "name": "confium-verify-pqc",
-      "description": "Verify-only support for NIST on-ramp Round 3 PQC signature candidates (FAEST, HAWK, MAYO, MQOM, QR-UOV, SQIsign, UOV) and FN-DSA (Falcon)",
+      "description": "Verify-only support for NIST on-ramp Round 3 PQC signature candidates (FAEST, HAWK, MAYO, MQOM, QR-UOV, SDitH, SNOVA, SQIsign, UOV) and FN-DSA (Falcon)",
       "pillar": "crypto",
       "status": "research",
       "published": false,
