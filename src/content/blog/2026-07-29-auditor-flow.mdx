@@ -1,132 +1,106 @@
 ---
 title: "Auditor's guide to a Confium transparency log"
-description: "How an independent auditor verifies that a published artifact is in the log — no trust in the log operator required."
+description: "Verify that a published artifact is in an RFC 6962 transparency log without trusting the log operator: inclusion proofs, consistency proofs, and OpenTimestamps anchoring."
 date: 2026-07-29
+author: Confium Project
+tags: [transparency, verification, guide]
+category: deep-dive
 ---
 
-A transparency log lets any third-party auditor independently verify
-that a published artifact (a certificate, a signature, a re-share
-event) was committed to the public log. The log operator cannot
-retroactively hide or modify entries without detection.
+# Auditor's guide to a Confium transparency log
 
-Confium's transparency log implements the **Merkle-tree model from
-RFC 6962** with two distinct verification patterns:
+An independent auditor must be able to verify three things without
+trusting the log operator:
 
-1. **Inclusion proof** — "this specific artifact is in the log."
-2. **Consistency proof** — "the log has only grown, never mutated."
+1. **Inclusion** — a specific artifact is in the log.
+2. **Consistency** — today's tree is an append-only extension of
+   yesterday's.
+3. **Existence in time** — a published tree head existed before a
+   given date, anchored outside the log (OpenTimestamps).
 
-Both proofs are cryptographic: the auditor doesn't trust the operator,
-only the published root hash.
+Confium implements the RFC 6962 Merkle-tree model; the same format is
+produced by `confium-log-server`, the edge deployment, and the
+bindings.
 
-## The three things the log publishes
+## What the log publishes
 
-For every entry the log appends, it publishes:
+For every entry:
 
-- The artifact's SHA-256 hash (the input to the leaf-hash function).
-- The sequence number (`0`, `1`, `2`, …).
-- The ISO 8601 timestamp the log server assigned to the entry.
+- the artifact's SHA-256 hash (the leaf input),
+- the 0-based sequence number,
+- the RFC 3339 timestamp assigned by the log.
 
-For every "tree head" (a published checkpoint), it publishes:
+For every tree head (checkpoint):
 
-- The current root hash (32 bytes).
-- The tree size at that checkpoint.
-- Optional: the consistency proof from the previous head.
+- the 32-byte Merkle root,
+- the tree size at that checkpoint,
+- the consistency proof from the previous head.
 
-Auditors retrieve these via the log's HTTP API or by mirroring the log
-to a local store. The **root hash itself** can be anchored to Bitcoin
-via OpenTimestamps, giving it an irrefutable publication date.
+Tree heads can be anchored to Bitcoin via OpenTimestamps so a forged
+root published after the fact is detectable.
 
-## Inclusion proof: proving a single artifact is in the log
-
-Given:
-
-- A published root hash + tree size at some checkpoint
-- A specific artifact's hash + the sequence number assigned to it
-- An inclusion proof (the list of sibling hashes from leaf to root)
-
-The auditor verifies:
+## Verify inclusion
 
 ```python
+import hashlib
 from confium import transparency
 
-# Published checkpoint
-root = b"\x12\x34..."  # 32 bytes from the log
-tree_size = 12345
+artifact = b"release artifact bytes"
+artifact_hash = hashlib.sha256(artifact).digest()
 
-# Artifact the auditor wants to verify
-artifact_hash = sha256_of_the_certificate
-sequence = 6789  # from the log's published index
+# Log owner side (or from a log API response):
+tree = transparency.MerkleTree()
+seq = tree.append("threshold_signature", artifact_hash)
+root = tree.root
+proof = tree.inclusion_proof(seq)
 
-# Inclusion proof (from the log's API)
-proof = transparency.InclusionProof.from_json(...)
-
-# Compute the leaf hash from the published fields
-leaf = transparency.compute_leaf_hash(sequence, timestamp_iso, artifact_hash)
+# Verifier side: recompute the published leaf and check the proof.
+entry = tree.entry(seq)
+leaf = transparency.compute_leaf_hash(
+    entry["sequence"], entry["timestamp"], entry["artifact_hash"]
+)
 transparency.verify_inclusion_with_leaf(leaf, proof, root)
 ```
 
-If `verify_inclusion_with_leaf` returns without raising, the artifact
-is provably in the log at the published checkpoint. The operator
-cannot retroactively deny it.
+Outside the Python binding, the same verification is exposed through
+`confium_transparency` (Rust), the WASM verifier, and the CLI.
 
-## Consistency proof: proving the log hasn't been rewritten
+## Verify consistency
 
-Given:
-
-- An older published root + tree size (from yesterday)
-- The current published root + tree size (today)
-- A consistency proof (the list of subtree hashes)
-
-The auditor verifies that the today-tree's first `old_size` entries
-hash to the same root as the yesterday-tree:
+Given two published checkpoints `(old_root, old_size)` and
+`(new_root, new_size)`, verify that the newer tree contains the older
+one unmodified:
 
 ```python
-old_root = b"..."  # yesterday's published root
-new_root = b"..."  # today's published root
-old_size = 12345
-new_size = 12678
-
-proof = tree.consistency_proof(old_size)  # from the log's API
+proof = tree.consistency_proof(old_size)
 tree.verify_consistency(old_root, new_root, old_size, new_size, proof)
 ```
 
-This proves the log is **append-only**: today's log is a strict
-extension of yesterday's. No entries were removed or modified.
+A valid proof means the log is append-only: no entry was removed,
+reordered, or rewritten. A log that shows different roots to different
+auditors is a **split-view** attack — detect it with witness gossip
+between independent monitors.
 
-## Why two proofs?
+## Anchor to time
 
-| Proof type | Catches what |
-|---|---|
-| **Inclusion** | Operator claiming an artifact was never logged when it was |
-| **Consistency** | Operator silently rewriting history between checkpoints |
-| **Both** | Operator splitting the log — showing different roots to different auditors (split-view attack) |
+OpenTimestamps anchoring proves a tree head existed at a given Bitcoin
+block height, independent of the log operator. See
+[Transparency logs](/concepts/transparency-logs/) and the
+[operate a transparency log](/use-cases/operate-transparency-log/) use
+case for deployment and witness setup.
 
-The split-view attack requires **witness gossip** to fully detect: at
-least two auditors must compare their published roots to spot the
-discrepancy. Confium's coordinator supports witness gossip by default
-(hourly heartbeat between cooperating coordinators).
+## Operational checklist
 
-## Anchoring to Bitcoin
-
-Even with both proofs, an attacker with a stolen root-publishing key
-can forge a "valid" log state. To prevent this, the log periodically
-anchors its root to the Bitcoin blockchain via OpenTimestamps. The
-anchor proves the root existed at a specific time — making
-post-hoc forgeries detectable.
-
-```python
-# After verifying the inclusion/consistency proof, also verify the
-# root's OTS stamp:
-from bitcoinrpc import ...  # auditor's Bitcoin node
-ots_stamp = b"..."  # from the log
-verify_ots_stamp(root, ots_stamp, bitcoin_block_hash)
-```
-
-A root that has an OTS stamp anchored in Bitcoin cannot have been
-back-dated: the operator committed to it at the timestamped block.
+- Pin a known-good tree head out of band (mirror or checkpoint file).
+- Verify consistency on every poll; alert on any failure.
+- Verify inclusion proofs before trusting a returned artifact.
+- Check OpenTimestamps upgrades when a head has been anchored.
+- Run at least one independent witness/monitor in a separate trust
+  domain.
 
 ## See also
 
-- [Python binding](/software/python/) — composite verify, transparency, PKI parse, attributes.
-- [Concepts: transparency logs](/concepts/transparency-logs/)
+- [Python binding](/software/python/) — transparency API reference.
+- [Transparency logs concept](/concepts/transparency-logs/)
+- [Operate a transparency log](/use-cases/operate-transparency-log/)
 - [Security model](/docs/security-model/)

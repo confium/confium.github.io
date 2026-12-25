@@ -1,0 +1,84 @@
+---
+title: "Confium v0.10.14–v0.10.21: hardware backends, constant-time PQC, formal verification, and SDitH"
+description: "Release notes for the v0.10.14–v0.10.21 line: TPM 2.0 sealed storage, PKCS#11 and OpenPGP-card hardware backends, YubiKey attestation, constant-time threshold PQC, Kani proofs, SDitH verify-only coverage, Go bridge, Kubernetes operator, and Python 0.10.21.0."
+date: 2026-12-24
+author: Confium Project
+tags: [release, tpm, pkcs11, constant-time, kani, sdith, python]
+category: announcement
+---
+
+# Confium v0.10.14–v0.10.21
+
+## Highlights
+
+### Hardware-backed stores
+
+- **TPM 2.0 sealed storage** (`confium-store-tpm`, `tpm` feature) —
+  private keys are sealed under a configured parent key with
+  `TPM2_Create` and loaded/unsealed on demand; public keys and
+  signatures are stored alongside. Tested against `swtpm` in Linux CI.
+- **PKCS#11 backend** — real module load, session/login, `sign`,
+  `get_secret` (object handle), and `enumerate`, exercised against
+  SoftHSM2.
+- **OpenPGP-card PC/SC backend** plus **YubiKey hardware-rooted**
+  composite signing, sealed-share, and attestation identity flows.
+
+### Security and assurance
+
+- **Constant-time threshold PQC** — branch-free scalar and GF(2^8)
+  arithmetic, GF(16) multiply/invert with LLVM loop-unswitching
+  blocked, masked Gauss-Jordan elimination, constant-time hash
+  comparisons, and branch-free MPC-over-FO arithmetic. Nine dudect
+  timing checks run weekly in CI.
+- **Kani formal verification** — proven bounds for the OTS wire cursor,
+  COSE/CBOR reader, share framing prefix, ML-KEM PQ-wrap length prefix,
+  and subprocess frame-length parser.
+- **Verify-only coverage completed** — SDitH backend added, completing
+  all nine NIST Round 3 on-ramp candidates alongside FAEST, HAWK, MAYO,
+  MQOM, QR-UOV, SNOVA, SQIsign, and UOV.
+- **Privacy fix** — secure aggregation never generates a zero pairwise
+  mask.
+
+### Platform and tooling
+
+- **Go bridge** (`confium-go-bridge`) for cgo bindings.
+- **Kubernetes operator** reconciles signing ceremonies via `kube-rs`.
+- **Rust 1.101 compatibility** across the workspace (clippy lints and
+  test-module ordering).
+- **Docs** — `missing_docs` enabled across crates; crate docs now match
+  the shipped `mpc_prf` SLH-DSA layer.
+
+## Bindings
+
+- **Python `confium` 0.10.21.0** — published on PyPI (wheels + sdist)
+  with the current binding surface, including `CMP20-ECDSA-SECP256K1`
+  conformance replay.
+- **Node.js + browser WASM** — `npm install @confium/confium` (one
+  package, `./wasm` subpath for browser verification).
+- **Ruby** — `gem install confium`.
+- **Rust** — `cargo add confium`, or `cargo install confium-cli`.
+
+## Upgrade
+
+```sh
+pip install --upgrade confium
+npm install @confium/confium
+cargo install confium-cli
+```
+
+## Verification
+
+- Shipped Artifact Audit replays the conformance corpus against
+  crates.io and PyPI artifacts (RubyGems and npm remain owner-gated
+  publishing steps).
+- Full workspace clippy and rustdoc gates run on Rust 1.101.
+- The dudect timing harness and Kani proof workflows run on every
+  relevant change.
+
+## Links
+
+- [Capabilities and verification matrix](/docs/capabilities/)
+- [Constant-time audit](/software/rust/docs/security/constant-time-audit/)
+- [Formal verification](https://github.com/confium/confium/blob/main/docs/security/formal-verification.mdx)
+- [Store backends](/software/store/)
+- [Changelog](https://github.com/confium/confium/blob/main/CHANGELOG.md)

@@ -1,6 +1,6 @@
 ---
 title: "Post-quantum migration without re-issuing every certificate"
-description: "How composite signatures make PQ migration a software upgrade, not an HSM replacement. A four-phase timeline and worked example."
+description: "Composite signatures make PQ migration a phased software upgrade: keep legacy verifiers working, add a post-quantum component, then tighten policy without a flag day."
 date: 2026-07-28
 author: Confium Project
 tags: [pq, composite-signatures, migration]
@@ -10,145 +10,78 @@ order: 3
 
 # Post-quantum migration without re-issuing every certificate
 
-Every signature algorithm in production today is breakable by a
-sufficiently large quantum computer running Shor's algorithm.
-RSA, ECDSA, Ed25519 — all of them.
+Every classical signature algorithm (RSA, ECDSA, Ed25519) is breakable
+by a sufficiently large quantum computer. Replacing an installed base
+of issuers and verifiers on a single flag day is not realistic.
+Confium's answer is **composite signatures**: one signature carrying
+several algorithm components, with verification succeeding only when
+every component verifies.
 
-The new post-quantum algorithms (ML-DSA, SLH-DSA) replace them.
-But you can't re-issue every certificate on a single flag day —
-the installed base of verifiers won't all upgrade simultaneously,
-and the new algorithms are still young, less analyzed, not yet
-trusted to stand alone.
+## What a composite contains
 
-**Composite signatures** are Confium's answer. A composite
-signature contains the artifacts of multiple algorithms;
-verification succeeds only when every component verifies.
-Migration becomes a software upgrade, not an HSM replacement.
+A composite signature is a list of `(algorithm, signature)` pairs over
+the same message:
 
-## What a composite signature looks like
-
-```
+```text
 CompositeSignature {
   components: [
-    { algorithm: "1.3.101.112",         signature: bytes(64) /* Ed25519 */ },
-    { algorithm: "1.2.840.10045.4.3.2", signature: der(...) /* ECDSA-P256 */ },
-    { algorithm: "2.16.840.1.101.3.4.3.18", signature: bytes(...) /* ML-DSA-65 */ },
+    { algorithm: "Ed25519",   signature: bytes(64) },
+    { algorithm: "ECDSA-P256", signature: der(...) },
+    { algorithm: "ML-DSA-65", signature: bytes(...) },
   ],
 }
 ```
 
-Three signatures, three algorithms, one composite. Verification
-checks all three; accept only if every one passes.
+Verification is **fail-closed**: every component must verify, and a
+missing verifier for any required algorithm is a hard failure — never
+a silent soft-accept on the subset the verifier understands.
 
-## The four-phase migration
+## The four-phase rollout
 
-### Phase 1 — Classical only (today)
+1. **Classical baseline** — existing single-algorithm signatures keep
+   verifying unchanged.
+2. **Hybrid issuance** — sign new artifacts with a
+   classical + post-quantum composite. Upgraded verifiers check all
+   components; legacy verifiers that only understand the classical
+   component still accept.
+3. **PQ required** — once consumers are upgraded, policy requires a
+   post-quantum component and stops issuing classical-only signatures.
+4. **PQ only** — new signatures can drop the classical component;
+   historical composites remain verifiable for archival.
 
-Your existing baseline. Every certificate signed with Ed25519
-or ECDSA-P256. Verifiers accept.
+At every phase the public key and wire format are unchanged for
+consumers that understand the classical component. The migration is a
+software upgrade — no HSM replacement, no re-issuance of every
+certificate.
 
-### Phase 2 — Hybrid (migration begins)
+## Use Confium
 
-New certificates signed with a composite of (classical + PQ).
-Verifiers split:
+Threshold PQC profiles let operators switch quorum algorithms with one
+flag and emit artifacts that verify with unmodified FIPS 203/204/205
+verifiers:
 
-- **Upgraded** verifiers check both components. They accept the
-  composite as valid.
-- **Legacy** verifiers don't understand composites; they fall
-  back to the classical component and continue to accept.
-
-This is the key property: **adding a PQ component does not
-break legacy verifiers**. You can start emitting composite
-signatures today without coordinating with every downstream
-consumer.
-
-### Phase 3 — PQ required
-
-Once every verifier has been upgraded, tighten the deployment
-policy: composite signatures must include a PQ component.
-Signers stop emitting classical-only signatures.
-
-### Phase 4 — PQ only
-
-Eventually the classical component can be removed for new
-signatures. It's retained for archival verification of
-pre-migration signatures, but new issuances are PQ-only.
-
-## Software upgrade, not HSM replacement
-
-The entire migration happens via:
-
-1. A `confium-composite` crate update that knows about ML-DSA-65.
-2. A plugin that provides the ML-DSA-65 verifier (currently via
-   caller-supplied callback; native support arrives when a
-   suitable pure-Rust verifier crate ships).
-3. A deployment policy update that requires the new component.
-
-No new HSM. No re-issuance of every certificate. No flag day.
-
-## Caller-supplied PQ verifiers
-
-For PQ algorithms without a bundled pure-Rust verifier, Confium
-accepts a caller-supplied verifier callback. The deployment
-wires its preferred ML-DSA / SLH-DSA implementation into the
-composite verifier:
-
-```ruby
-sig = Confium::Composite::Signature.new(components)
-result = sig.verify(message, {
-  "ML-DSA-65" => ->(pk, msg, sig) {
-    my_ml_dsa_verifier.verify(pk, msg, sig)
-  },
-})
+```sh
+confium threshold profiles                      # classical-128…pqc-256
+confium threshold keygen --profile pqc-128 --threshold 2 --parties 3 --out shares.json
+confium threshold profile-sign --profile pqc-128 --shares shares.json --message 68656c6c6f
 ```
 
-The verifier can be a Botan plugin, an in-process Rust crate,
-an FFI binding to a C library, or a remote verification
-service. **A missing verifier is a hard failure, never a silent
-soft-accept.** This is critical: the composite layer never
-silently accepts on the subset of components it can verify.
+For composite signing and verification, see the
+[composite signatures concept](/concepts/composite-signatures/)
+and the [PQ migration guide](/docs/pq-migration/).
 
-## The WASM equivalent
+## Why it holds
 
-The `@confium/confium-wasm` package supports the same callback
-pattern for browser / Node.js verifiers:
+- **Defense in depth** — a break in any one algorithm (classical or
+  post-quantum) does not compromise the composite.
+- **Transport too** — `hybrid://` coordinates threshold ceremonies over
+  selectable CFRG hybrid KEM combiners (X-Wing, `MLKEM768-P256`,
+  `MLKEM1024-P384`, `MLKEM1024-P521`).
+- **Verifiable history** — anchor issuances in a transparency log so
+  every composite and ceremony has an auditable record.
 
-```javascript
-import init, { CompositeSignature } from "@confium/confium-wasm";
-await init();
-const sig = CompositeSignature.from_json(jsonString);
-const result = sig.verify(messageBytes, {
-  "Ed25519": "builtin",
-  "ECDSA-P256": "builtin",
-  "ML-DSA-65": (pk, msg, sig) => myExternalVerifier(pk, msg, sig),
-});
-console.log(result.all_verified);
-```
-
-Ed25519 and ECDSA-P256 ship built-in. ML-DSA-65 is a callback —
-bring your own verifier (FFI to a C library, WebAssembly module,
-or a remote service).
-
-## Defense in depth
-
-Even setting PQ aside, composite signatures give you
-defense-in-depth against algorithm breaks. An attacker who
-breaks Ed25519 still has to break ECDSA-P256 and ML-DSA-65 to
-forge a composite signature. The breakdown of one algorithm
-doesn't compromise your signatures.
-
-## When to start
-
-Start now. Even if you don't plan to migrate to PQ-only for
-years, begin emitting composite signatures with a PQ component
-as soon as your signing infrastructure supports it. The cost is
-a few extra hundred bytes per signature and one extra verifier
-per consumer. The benefit: every signature you issue today is
-already PQ-migration-ready.
-
-## Read more
+## Read next
 
 - [PQ migration docs](/docs/pq-migration/)
 - [Composite signatures concept](/concepts/composite-signatures/)
-- [Use case: PQ migration](/use-cases/pq-migration/)
-- [Ruby gem docs](https://github.com/confium/confium-ruby/tree/main/docs/pq-migration/composite-signatures.mdx)
+- [PQ migration use case](/use-cases/pq-migration/)
