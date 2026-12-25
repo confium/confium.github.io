@@ -1,87 +1,42 @@
 ---
-title: "v0.10.13: brainpoolP512r1, RFC 9980 OpenPGP PQC, the first PyPI release, and a hardened release pipeline"
-description: The v0.10.11–v0.10.13 line adds brainpoolP512r1 threshold ECDSA/ECDH, RFC 9980 OpenPGP post-quantum support via rnp-rs 0.1.21, the first confium release on PyPI (0.10.12.0), and a release pipeline that now publishes crates, wheels and npm packages from a single cut — plus a new crate catalogue and ecosystem map on this site.
+title: "Confium v0.10.11–v0.10.13: brainpoolP512r1, RFC 9980 OpenPGP PQC, and PyPI packaging"
+description: "brainpoolP512r1 threshold ECDSA/ECDH, RFC 9980 OpenPGP post-quantum support via rnp-rs, the first confium wheel on PyPI, a hardened multi-registry release pipeline, and the generated crate catalogue."
 date: 2026-12-16
 author: Confium Project
-category: announcements
+tags: [release, brainpool, openpgp, pypi, packaging]
+category: announcement
 ---
 
-# v0.10.13: brainpoolP512r1, RFC 9980 OpenPGP PQC, and the first PyPI release
+# Confium v0.10.11–v0.10.13: brainpoolP512r1, RFC 9980 OpenPGP PQC, and PyPI
 
-The v0.10.11–v0.10.13 line is the "ecosystem" line: new curve, new
-OpenPGP post-quantum surface, the first `pip install confium`, and a
-release pipeline that can now publish to every registry from one cut.
+## Highlights
 
-## brainpoolP512r1 (RFC 5639)
+- **brainpoolP512r1 (RFC 5639)** — new `confium-bp512` crate with
+  `CMP20-ECDSA-BP512`, `Threshold-ECDH-BP512`, and the
+  `classical-bsi-256` CLI profile. Signatures cross-verify against
+  OpenSSL; the conformance corpus carries a fifth ECDSA fixture.
+- **RFC 9980 OpenPGP post-quantum support** — `confium-store-openpgp-card`
+  builds against `rnp-rs 0.1.21` with the `rnp-pqc` feature: version-6
+  composite key generation for ML-KEM/ML-DSA composites and standalone
+  SLH-DSA, with fail-closed algorithm dispatch.
+- **`pip install confium`** — first PyPI wheels (Linux x86_64/aarch64,
+  macOS x86_64/arm64, Windows x64) plus sdist, carrying the full Python
+  binding surface including `confium.tc` and `confium.tc_pqc`.
+- **Release pipeline hardening** — fail-fast guard for unpublished
+  crates, `confium-ci` release PR authorship, automatic docs versions
+  table, and Homebrew tap bumps resolved from crates.io.
+- **Site data** — generated [crate catalogue](/ecosystem/crates/),
+  [ecosystem map](/ecosystem/), and [bindings map](/ecosystem/bindings/).
 
-`confium-bp512` is a new workspace crate implementing the
-brainpoolP512r1 prime-order curve — parameters from RFC 5639 §3.7,
-checked against independent k·G vectors and cross-verified
-bidirectionally against the OpenSSL CLI.
+## Verification
 
-On top of it:
+- `python-publish` runs via PyPI trusted publishing (OIDC).
+- The Shipped Artifact Audit replays the shared conformance corpus
+  against artifacts installed from crates.io, PyPI, RubyGems, and npm.
 
-- **CMP20-ECDSA-BP512** — threshold ECDSA over brainpoolP512r1
-  (`confium-tc-cmp20`), reachable through the new
-  `classical-bsi-256` profile (BSI TR-03111 ecosystems).
-- **Threshold-ECDH-BP512** — threshold ECDH over the same curve
-  (`confium-tc-ecdh`), with SEC1 rejection sampling in keygen because
-  the curve order starts below the full field range.
-- The conformance corpus now carries a fifth ECDSA fixture
-  (`cmp20_ecdsa_bp512.json`), replayed across the Rust, Python, Node
-  and WASM runners.
+## Links
 
-## RFC 9980 OpenPGP post-quantum support
-
-`confium-store-openpgp-card` now builds against **rnp-rs 0.1.21**
-(rnp-src 0.3.10, vendoring librnp 0.19.0-rc.1) with a new `rnp-pqc`
-feature (`ENABLE_PQC=ON`):
-
-- composite PQC key generation for version 6 keys — the ML-KEM and
-  ML-DSA composites of RFC 9980 plus standalone SLH-DSA;
-- key-builder dispatch is fail-closed on algorithm names (RSA-2048/3072/4096,
-  ed25519, and the PQC algorithm set);
-- the OpenPGP-card backend (YubiKey, Nitrokey) drives signing through
-  librnp with the same threshold PGPME path.
-
-## The first PyPI release: `confium` 0.10.12.0
-
-`pip install confium` now works. The 0.10.12.0 release ships five
-abi3 wheels (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x64)
-plus an sdist, carrying the full Python binding surface —
-`confium.tc`, `confium.tc_pqc`, transparency, PKI, attributes,
-SIGNATIF and the deployment manifest types.
-
-To get there the publish pipeline needed fixing: the publish job had no
-checkout (so the already-published guard read nothing), and the wheel
-was built without the `threshold-pqc` feature. Both are fixed, the
-`confium.tc_pqc` surface now ships in the wheel, and the post-release
-run skips cleanly when the version is already on PyPI.
-
-## A hardened release pipeline
-
-- **Fail-fast guard** in the release workflow: an unpublished crate
-  aborts the release before the release PR is touched.
-- **Release PR authorship** is rewritten to `confium-ci` after the
-  version table is regenerated.
-- **Homebrew tap** resolves the latest `confium-cli` version from
-  crates.io (`release-plz` runs without GitHub Releases) and bumps the
-  formulae automatically.
-- **npm** publishing for `@confium/confium-wasm` moved to the
-  `confium-ts` repository (trusted publishing + a 4-hourly
-  publish-if-behind poll); `@confium/confium-node` publishes from the
-  engine repo using OIDC trusted publishing.
-- **Shipped Artifact Audit** now replays the 28-case conformance
-  corpus (7 schemes) against what consumers actually install from
-  crates.io, PyPI, RubyGems and npm.
-
-## Also on this site
-
-- A generated [crate catalogue](/ecosystem/crates/) covering every
-  workspace crate — pillar, purpose, docs link — regenerated from the
-  workspace manifests and checked in CI.
-- The [ecosystem map](/ecosystem/) — repositories, registries,
-  services and the four deployment modes — plus a
-  [bindings map](/ecosystem/bindings/) and
-  [mechanics guides](/docs/mechanics/threshold-signing/) for every
-  subsystem.
+- [Python binding](/software/python/)
+- [Ruby binding](/software/ruby/)
+- [PQ migration guide](/docs/pq-migration/)
+- [Capabilities](/docs/capabilities/)

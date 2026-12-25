@@ -1,120 +1,55 @@
 ---
-title: "The post-quantum threshold suite is here: ML-DSA, ML-KEM, SLH-DSA, MAYO, and hybrid:// transport"
-description: Confium v0.10.8 and v0.10.9 ship a complete post-quantum threshold cryptography stack — TALUS one-round ML-DSA with dealer-less DKG, computation-grade MPC-over-FO ML-KEM with SPDZ active MACs, all twelve SLH-DSA parameter sets with Boolean-MPC PRF signing, NIST Round 3 Threshold MAYO, and selectable CFRG hybrid KEM combiners — verified against 177 NIST ACVP vectors.
+title: "Confium v0.10.8–v0.10.9: post-quantum threshold suite"
+description: "TALUS one-round ML-DSA, computation-grade MPC-over-FO ML-KEM, all twelve SLH-DSA parameter sets, NIST Round 3 threshold MAYO, selectable CFRG hybrid:// combiners, and full Botan interface coverage."
 date: 2026-12-13
 author: Confium Project
-category: announcements
+tags: [release, pq, ml-dsa, ml-kem, slh-dsa, mayo]
+category: announcement
 ---
 
-# The post-quantum threshold suite is here
+# Confium v0.10.8–v0.10.9: post-quantum threshold suite
 
-Confium now ships a **complete post-quantum threshold cryptography
-stack** — every NIST standard and the strongest published research
-frontier, emitting **standard-verifiable outputs** verified by
-unmodified reference implementations, with every threshold ceremony
-anchored by transparency logs and cross-language conformance corpora.
+These releases ship the post-quantum threshold cryptography stack:
+every NIST standard plus the strongest published research frontier,
+producing **standard-verifiable** artifacts that unmodified reference
+implementations accept.
 
-Every line is pure Rust with unsafe code forbidden or FFI-gated, and CI
-continuously replays **177 official NIST ACVP vectors** (ML-DSA,
-ML-KEM, and all twelve FIPS 205 SLH-DSA parameter sets) plus a
-24-case cross-language conformance corpus in Rust, Python, Ruby,
-Node.js, and browser WASM.
+## Highlights
 
-## One-round post-quantum signing: TALUS ML-DSA
+- **One-round threshold ML-DSA (TALUS)** — offline BCC-filtered
+  presignatures reduce online signing to a single round while emitting
+  byte-standard FIPS 204 signatures.
+- **MPC-over-FO ML-KEM decapsulation** — threshold ML-KEM never
+  reconstructs the seed in the combiner; the full Fujisaki-Okamoto
+  decapsulation runs over Boolean MPC and preserves FIPS 203 implicit
+  rejection bit-for-bit.
+- **SLH-DSA** — all twelve FIPS 205 parameter sets (SHAKE + SHA2), plus
+  a research Boolean-MPC threshold-PRF layer (`mpc_prf`) for the six
+  `SLH-DSA-SHAKE-*` sets.
+- **Threshold MAYO** — NIST Round 3 on-ramp scheme over `GF(16)` with
+  MDS whipping and Beaver oblivious linear solving, cross-verified
+  byte-for-byte against the official NIST reference implementation.
+- **`hybrid://` transport** — open/closed CFRG combiner registry
+  (`mlkem768`, `mlkem768-x25519`/`xwing`, `mlkem768-p256`,
+  `mlkem1024-p384`, `mlkem1024-p521`); unknown or mismatched combiners
+  fail closed.
+- **Botan plugin** — all core Confium plugin interfaces implemented
+  (hash, AEAD incl. AES-GCM-SIV, RNG, KDF, symmetric, KEM, signature,
+  keyfmt), tested on Linux, macOS, and Windows.
 
-Threshold ML-DSA-44/65/87 used to require five interactive rounds per
-signature. Confium implements **TALUS** (`arXiv:2603.22109`) in
-`confium-tc-ml-dsa`:
+## Verification
 
-- **Offline presignatures** filter masks with the BCC bound
-  (`‖LowBits(A·y)‖∞ < γ₂ − β`), reducing online signing to a
-  **single round**: `z_i = y_i + c·s1_i`.
-- Signatures are **byte-standard FIPS 204** — any conformant verifier
-  accepts them unchanged.
-- **Dealer-less Module-LWE Feldman VSS DKG** eliminates the trusted
-  dealer completely: parties jointly commit-reveal the matrix seed
-  `rho`, locally sample small `(s1_i, s2_i)`, broadcast NTT-domain
-  Feldman commitments `C_{i,m} = Â·a_{i,m} + b_{i,m}`, and abort with
-  identifiable Byzantine accusations on any tampering.
+- 177 official NIST ACVP vectors replayed in CI (ML-DSA, ML-KEM, all
+  twelve FIPS 205 SLH-DSA parameter sets).
+- Cross-language conformance corpus replayed in Rust, Python, Ruby,
+  Node.js, and browser WASM.
+- Every threshold output verifies with the unmodified standard
+  verifier.
 
-## Decapsulating without ever seeing the key: MPC-over-FO ML-KEM
+## Explore
 
-Threshold FIPS 203 ML-KEM traditionally recombines the `(d, z)` seed
-in a combiner. Confium's `confium-tc-ml-kem` goes further with full
-**computation-grade MPC-over-FO decapsulation** (`ePrint 2026/2220`):
-
-- 64-way bit-sliced `A2B` conversion and exact Barrett constant
-  multiplication for `Compress_d` (`M = 10_321_340`), exhaustively
-  bit-verified over every `x ∈ [0, 3329)` and every FIPS 203
-  compression level.
-- Word-parallel Boolean-MPC `Keccak-f[1600]` (600 lane Beaver triples
-  per permutation, 24 online rounds) drives `SHA3-512`, `SHAKE256`,
-  and `daBit`-based CBD sampling.
-- Implicit rejection is preserved exactly: valid ciphertexts recover
-  the encapsulator's secret bit-for-bit, and tampered ciphertexts
-  produce subset-invariant pseudorandom rejections.
-- **SPDZ `GF(2^64)` active MACs** authenticate every opened Beaver
-  value through a Fiat-Shamir batch check, catching any single-bit
-  active corruption mid-Keccak with probability `1 − 2^−64`.
-- The same **dealer-less Module-LWE DKG** runs over real `hybrid://`
-  Noise_XX + ML-KEM-768 TCP channels.
-
-## All twelve FIPS 205 SLH-DSA parameter sets, plus MPC-PRF signing
-
-`confium-tc-slh-dsa` covers every SLH-DSA parameter set — SHAKE and
-SHA2, all security levels, both `s` and `f` variants — with control-grade
-dealer sharing, joint-entropy DKG over `hybrid://`, and a research
-**PRAWNS/Aker Boolean-MPC threshold-PRF** layer (`mpc_prf`) that
-evaluates `PRF_msg`, FORS sibling leaves, and WOTS+ chains inside
-MPC. `SK.seed` and `SK.prf` are never reconstructed; sibling secret
-leaves never leave the MPC — producing full **bit-exact 17,088-byte
-`SLH-DSA-SHAKE-128f` signatures**.
-
-## NIST Round 3 Threshold MAYO
-
-`confium-tc-mayo` implements threshold MAYO (`ePrint 2026/710`) in
-pure Rust: `GF(16)` Shamir, MDS whipping with the Round 3 `lambda`
-term, and a 4-round Beaver oblivious linear solve — **cross-verified
-byte-for-byte against the official NIST Round 3 C reference** through
-`confium-it --features mayo-interop`.
-
-## hybrid:// transport with selectable CFRG combiners
-
-`confium-net-noise` now exposes an open/closed **`TransportCombiner`
-registry** on `hybrid://`:
-
-| `combiner=` | Wire tag | Specification |
-|---|---|---|
-| `mlkem768` *(default)* | `0x01` | FIPS 203 ML-KEM-768 + Noise_XX static binding (wire compatible) |
-| `mlkem768-x25519` / `xwing` | `0x02` | `draft-irtf-cfrg-concrete-hybrid-kems` §MLKEM768-X25519 / X-Wing |
-| `mlkem768-p256` | `0x03` | §MLKEM768-P256 |
-| `mlkem1024-p384` | `0x04` | §MLKEM1024-P384 |
-| `mlkem1024-p521` | `0x05` | Confium CG extension |
-
-Unknown combiners fail at URL parse; initiator/responder mismatch
-fails closed on frame 1.
-
-## All eight core plugin interfaces in Botan 3.14
-
-`confium-plugin-botan` now implements **every core Confium FFI
-interface** — `hash`, `aead` (including RFC 8452 AES-GCM-SIV),
-`rng` (System / ChaCha20DRBG / HMAC-DRBG-SHA256/512), `kdf`
-(HKDF, PBKDF2, Argon2id/i/d, Scrypt), `symmetric` (AES-CTR/CFB/CBC,
-ChaCha20, Camellia, Twofish, SM4, 3DES, CAST5, Blowfish, IDEA),
-`kem` (ML-KEM-512/768/1024), `signature` (Ed25519, Ed448, ECDSA
-P-256/384/521/secp256k1/Brainpool, RSA-2048/3072/4096 PSS,
-ML-DSA-44/65/87, SLH-DSA), and `keyfmt` (PKCS#8 and SPKI in DER
-and PEM) — tested on Linux, macOS, and Windows CI.
-
-## Try it today
-
-```sh
-cargo install confium-cli
-confium threshold profiles           # classical-128…pqc-256 profiles
-confium threshold keygen --profile pqc-128 --threshold 2 --parties 3
-npm install @confium/confium-wasm    # multi-variant browser verifier
-```
-
-Read the deep dives: [TALUS one-round ML-DSA](/concepts/talus-one-round-ml-dsa/),
-[MPC-over-FO ML-KEM](/concepts/mpc-over-fo-ml-kem/), and
-[hybrid:// CFRG combiners](/concepts/hybrid-transport-cfrg-combiners/).
+- [TALUS one-round ML-DSA](/concepts/talus-one-round-ml-dsa/)
+- [MPC-over-FO ML-KEM](/concepts/mpc-over-fo-ml-kem/)
+- [Threshold-PRF SLH-DSA](/concepts/threshold-prf-slh-dsa/)
+- [hybrid:// CFRG combiners](/concepts/hybrid-transport-cfrg-combiners/)
+- [Capabilities and measured matrix](/docs/capabilities/)

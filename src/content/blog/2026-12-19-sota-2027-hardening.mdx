@@ -1,63 +1,62 @@
 ---
-title: "SOTA 2027 hardening: unsafe-code gates, CodeQL, docs freshness, a coverage gate, cargo-vet and the cost table"
-description: "The SOTA-2027 audit turned its findings into engineering: enforced unsafe-code policy, CodeQL, packaging hygiene, a docs freshness gate, a 78% coverage gate, cargo-vet supply-chain review, and a published cross-scheme cost table."
+title: "SOTA 2027 hardening: gates, constant-time PQC, formal verification, and hardware backends"
+description: "Engineering progress against the SOTA-2027 audit: unsafe-code policy, CodeQL, docs freshness, a 78% coverage gate, cargo-vet, constant-time threshold PQC with a timing harness, Kani proofs for wire parsers, and the published cost table."
 date: 2026-12-19
 author: Confium Project
+tags: [engineering, assurance, constant-time, kani, supply-chain]
 category: deep-dive
 ---
 
 # SOTA 2027 hardening: from audit findings to enforced gates
 
-At v0.10.13 we ran a hard audit of the workspace against a SOTA-2027
-bar — standards coverage, assurance, live services, and engineering
-hygiene — filed the gap register, and started closing the findings. This
-is the first tranche: the policy, supply-chain and documentation gates.
+At v0.10.13 we audited the workspace against a SOTA-2027 bar and filed
+a gap register. This is the engineering status of that programme.
 
-## Unsafe-code policy, enforced and stated accurately
+## Policy and supply-chain gates
 
-The public claim that every crate forbade unsafe code was not true as
-stated. It is now.
+- **Unsafe-code policy** — `#![forbid(unsafe_code)]` on every crate
+  without unsafe code; `#![deny(unsafe_code)]` at the root of crates
+  with FFI, with explicit audited `#![allow(unsafe_code)]` only at the
+  FFI boundary. Documentation reports measured counts.
+- **CodeQL** — rust analysis in CI with `build-mode: none`.
+- **cargo-vet** — Security Audit runs `cargo vet --locked` against
+  `supply-chain/config.toml`, so new dependencies cannot enter
+  unaudited.
+- **Coverage gate** — `cargo llvm-cov --fail-under-lines 78`
+  (measured baseline 79.26%).
+- **Docs freshness** — `scripts/check-docs-freshness.py` checks the
+  workspace map and stated crate counts against `cargo metadata`.
+- **Cost table** — 13 threshold schemes with online rounds, artifact
+  size, latency, and trust grade, backing
+  [Capabilities](/docs/capabilities/).
 
-- `#![forbid(unsafe_code)]` on every crate that contains no unsafe code.
-- `#![deny(unsafe_code)]` at the crate root of the crates that do, with
-  explicit, audited `#![allow(unsafe_code)]` at the FFI boundary only.
-- The public documentation — this site and the repo docs — now reports
-  the measured reality (65 crates forbid, 15 deny).
+## Security engineering
 
-The same pass added a **CodeQL** workflow for the engine repository
-(rust, `build-mode: none`, weekly), excluded the dead-code `attic/`
-archive from the published packages — it had been shipping 99 of
-`confium-tc`'s 129 packaged files — and bumped wasmtime to 51.0.2 for
-RUSTSEC-2026-0691/0692/0693.
+- **Constant-time threshold PQC** — branch-free scalar and GF(2^8)
+  arithmetic, GF(16) multiplication/inversion with LLVM
+  loop-unswitching masked (`core::hint::black_box`), masked Gauss-Jordan
+  elimination, constant-time hash comparisons, and branch-free MPC-over-FO
+  arithmetic. A dudect-style timing harness runs weekly in CI across nine
+  checks.
+- **Kani formal verification** — model-checked bounds for the OTS wire
+  cursor, COSE/CBOR reader, share framing prefix, ML-KEM PQ-wrap length
+  prefix, and subprocess frame-length parser.
+- **Hardware backends** — PKCS#11 (`sign`, `get_secret`, `enumerate`
+  against SoftHSM2), TPM 2.0 sealed storage (`tss-esapi`, tested against
+  `swtpm` in CI), OpenPGP-card PC/SC, and YubiKey hardware-rooted
+  composite/attestation flows.
+- **PQC verification coverage** — all nine NIST Round 3 on-ramp
+  candidates covered verify-only (FAEST, HAWK, MAYO, MQOM, QR-UOV,
+  SDitH, SNOVA, SQIsign, UOV), plus FN-DSA.
 
-## Gates that keep the docs and the supply chain honest
+## Still tracked
 
-- **Docs freshness gate** — `scripts/check-docs-freshness.py` compares
-  the docs against `cargo metadata`: the workspace map must list exactly
-  the workspace crates (no missing crate, no stale name), and every crate
-  count stated in the core docs must equal the actual member count.
-  Wired as a CI job and part of CI Success.
-- **Coverage gate** — the coverage workflow now runs
-  `cargo llvm-cov --fail-under-lines 78`. The measured baseline is
-  79.26% lines (59,585 / 75,173).
-- **cargo-vet** — the Security Audit job runs `cargo vet --locked` against
-  `supply-chain/config.toml`: every dependency is audited or carries an
-  explicit `safe-to-deploy` exemption (788 existing dependencies), so a
-  new dependency cannot enter unchecked.
-- **Cost table** — the NIST MPTS evaluation matrix is now a published
-  reference: 13 threshold schemes with online rounds, artifact size,
-  online latency and trust grade (TALUS ML-DSA-44/65/87, MPC-FO
-  ML-KEM-512/768/1024, SPDZ GF(2^64) Keccak, threshold MAYO-1,
-  SLH-DSA SHAKE-128f MPC-PRF, FROST-Ed448, CMP20 P-256/384/521).
+- External security review of the threshold PQC suite and NIST MPTC
+  submission (owner-gated).
+- Full-MPC threshold ML-DSA and fully distributed SLH-DSA (research).
+- Hosted `log.confium.org` deployment (DNS owner-gated).
+- State-machine formal modelling beyond parser bounds.
+- Crate-surface collapse.
 
-## Also in this tranche
-
-- `confium-tc-bls` is a real threshold BLS12-381 implementation,
-  cross-checked against `blst` — see
-  [Real threshold BLS12-381 and the pure ML-KEM TLS 1.3 named groups](/blog/2026-12-19-threshold-bls-and-pure-mlkem-tls/).
-- `confium-tls-signer` now carries the pure ML-KEM TLS 1.3 named groups
-  of draft-ietf-tls-mlkem.
-
-The remaining audit items — external security review, constant-time
-harnesses, expanded fuzzing, formal verification, threshold secp256k1
-and the newer PQC candidates — stay tracked in the issue register.
+See the [SOTA 2027 gap register](https://github.com/confium/confium/issues/516)
+for the live issue list.

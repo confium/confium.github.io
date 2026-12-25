@@ -1,114 +1,53 @@
 ---
-title: "v0.10.10: dealer-free FIPS 204 signing, active-security ML-KEM decapsulation, and threshold-PRF SLH-DSA"
-description: Confium v0.10.10 makes the FIPS 204 threshold path dealer-free end to end, upgrades MPC-over-FO ML-KEM decapsulation with SPDZ GF(2^64) active-security MACs (2^-64 soundness), and ships PRAWNS/Aker Boolean-MPC threshold-PRF SLH-DSA — plus v0.10.11 adds brainpoolP512r1 threshold ECDSA/ECDH and RFC 9980 OpenPGP PQC via RNP 0.19.
+title: "Confium v0.10.10–v0.10.11: dealer-free FIPS 204, SPDZ active security, threshold-PRF SLH-DSA"
+description: "Dealer-less ML-DSA DKG end to end, SPDZ GF(2^64) active MACs for MPC-over-FO ML-KEM decapsulation (2^-64 soundness), Boolean-MPC threshold-PRF SLH-DSA, brainpoolP512r1, and RFC 9980 OpenPGP PQC via RNP 0.19."
 date: 2026-12-13
 author: Confium Project
-category: announcements
+tags: [release, pq, dkg, spdz, slh-dsa, brainpool]
+category: announcement
 ---
 
-# v0.10.10: no dealer, no seed reconstruction, active security
+# Confium v0.10.10–v0.10.11: dealer-free FIPS 204, active security, threshold-PRF SLH-DSA
 
-v0.10.10 closes the three remaining research gaps in Confium's
-post-quantum threshold stack. Every output remains **standard-verifiable**:
-signatures still verify with unmodified FIPS 204 and FIPS 205
-implementations, and decapsulation still reproduces FIPS 203
-outputs bit-for-bit.
+## Highlights
 
-## 1. The entire FIPS 204 path is now dealer-free
+- **Dealer-less FIPS 204 signing** — the Module-LWE Feldman VSS DKG now
+  covers ML-DSA-44/65/87: parties jointly commit-reveal `rho`, sample
+  small `(s1_i, s2_i)`, broadcast NTT-domain Feldman commitments, and
+  abort with identifiable attribution on equivocation. The output feeds
+  TALUS one-round signing.
+- **Active-security ML-KEM decapsulation** — SPDZ `GF(2^64)` MACs
+  authenticate every opened Beaver value; the Fiat-Shamir batch check
+  catches a single-bit active corruption mid-Keccak with probability
+  `1 − 2^−64`. Ciphertexts still reproduce FIPS 203 outputs bit-for-bit,
+  including implicit rejection.
+- **Threshold-PRF SLH-DSA** — `confium_tc_slh_dsa::mpc_prf` evaluates
+  `PRF_msg`, FORS leaf generation, and WOTS+ chains inside Boolean MPC
+  for the six `SLH-DSA-SHAKE-*` sets. `SK.seed`/`SK.prf` are never
+  reconstructed and sibling secret leaves never open. Research caveats:
+  semi-honest online MPC, trusted streaming Beaver preprocessor, in-process
+  execution, not constant-time.
+- **brainpoolP512r1 (RFC 5639)** — `confium-bp512` plus
+  `CMP20-ECDSA-BP512`, `Threshold-ECDH-BP512`, and the `classical-bsi-256`
+  CLI profile for BSI TR-03111 ecosystems.
+- **RFC 9980 OpenPGP PQC** — `rnp-rs 0.1.21` (librnp 0.19) with
+  version-6 composite key generation for ML-KEM/ML-DSA composites and
+  standalone SLH-DSA, fail-closed algorithm dispatch.
+- **MPTS evaluation matrix** — one integration suite runs the shipped
+  threshold PQC matrix (rounds, latency, artifact size, trust grade),
+  backing the published [cost table](/docs/benchmarks/).
 
-The dealer-less Module-LWE Feldman VSS DKG that v0.10.9 shipped for
-ML-KEM now also covers **ML-DSA-44/65/87**. No party — and no dealer —
-ever holds the key:
-
-1. Each party commits to a random matrix-seed contribution and locally
-   samples small `(s1_i, s2_i)` in the `eta`-bounded coefficient range.
-2. The seed `rho` is unbiased commit-revealed; a mismatching reveal is
-   an **identifiable abort** naming the equivocator.
-3. Parties broadcast NTT-domain Feldman commitments
-   `C_{i,m} = A_hat · a_{i,m} + b_{i,m}` plus per-recipient share
-   digests; any digest tampering or Feldman equation violation is
-   attributable before the key exists.
-
-The DKG output feeds directly into [TALUS one-round
-signing](/concepts/talus-one-round-ml-dsa/): the ceremony's signature
-verifies under the unmodified FIPS 204 verifier.
-
-## 2. MPC-over-FO ML-KEM decapsulation gains active security
-
-v0.10.9's computation-grade MPC-over-FO ML-KEM decapsulation was secure
-against semi-honest adversaries. v0.10.10 adds a **SPDZ `GF(2^64)`
-active-security layer** (`confium_tc_ml_kem::mpc_spdz`):
-
-- Every opened Beaver wire carries per-bit information-theoretic MACs
-  over `GF(2^64)` (`X^64 + X^4 + X^3 + X + 1`), shared TinyOT-style.
-- Rotating a lane permutes its 64 per-bit MACs **in zero rounds** —
-  the Boolean-MPC Keccak permutation needs no extra opening round.
-- One Fiat-Shamir batch check verifies every opened value in a single
-  online round, catching any single-bit active corruption mid-Keccak
-  with probability `1 − 2^−64`. The suite contains a negative test that
-  flips one bit mid-permutation and observes the MAC check fire.
-
-Read the full mechanics: [Dealer-less DKG and SPDZ active
-security](/concepts/dealer-less-dkg-active-security/).
-
-## 3. Threshold-PRF SLH-DSA: signatures without the seed
-
-FIPS 205 SLH-DSA threshold signing traditionally reconstructs
-`SK.seed` — a single point where the entire Merkle tree's secrets are
-exposed. v0.10.10 ships a **PRAWNS/Aker Boolean-MPC threshold-PRF**
-layer (`confium_tc_slh_dsa::mpc_prf`) that evaluates the whole
-hash-tree machinery inside MPC:
-
-- **Zero-round GF(2^8) Lagrange conversion** turns Shamir shares into
-  XOR-shared Boolean values without opening anything.
-- A streaming OS-seeded SHAKE256 Beaver-triple provider keeps the
-  offline preprocessing unbounded by a fixed triple file.
-- `PRF_msg`, `F` chains, WOTS+ chains, and FORS sibling leaves all run
-  in MPC; sibling secret leaves never leave the computation.
-- The result is a **bit-exact standard SLH-DSA signature** across all
-  six `SLH-DSA-SHAKE-*` parameter sets — the bundled `slh-dsa`
-  reference implementation accepts it unchanged, with `SK.seed` and
-  `SK.prf` never reconstructed anywhere.
-
-How it works: [Threshold-PRF SLH-DSA](/concepts/threshold-prf-slh-dsa/).
-
-## 4. The 13-scheme NIST MPTS evaluation matrix
-
-`confium-it` now runs a single test that executes the entire shipped
-threshold PQC suite end to end and records wall-clock latency, online
-round count, artifact size, and trust grade for every scheme — TALUS
-ML-DSA (44/65/87), MPC-over-FO ML-KEM (512/768/1024), SPDZ-Keccak,
-Threshold MAYO-1, SLH-DSA MPC-PRF, FROST Ed448, and CMP20
-(P-256/384/521) — verifying each output against an unmodified standard
-verifier. The matrix is the [capabilities page](/docs/capabilities/)'s
-measured backbone and the basis of Confium's NIST MPTS evaluation
-notes.
-
-## Also shipping: brainpoolP512r1 and RFC 9980 OpenPGP PQC (v0.10.11)
-
-- **brainpoolP512r1 threshold ECDSA/ECDH** — a new `confium-bp512` curve
-  crate (RFC 5639 §3.7) on the RustCrypto stack, with
-  `CMP20-ECDSA-BP512` dealer/DKG/sign schemes, `Threshold-ECDH-BP512`,
-  and a `classical-bsi-256` CLI profile for BSI TR-03111 ecosystems.
-  Scalar multiplication is cross-checked against an independent
-  implementation of the RFC parameters, and signatures cross-verify
-  in both directions against the OpenSSL CLI.
-- **RFC 9980 OpenPGP PQC via RNP 0.19** — `rnp-rs 0.1.21` vendors
-  librnp `v0.19.0-rc.1`, and the OpenPGP card backend now generates
-  all fifteen RFC 9980 algorithms (six ML-KEM composites, six ML-DSA
-  composites, three standalone SLH-DSA variants) as version 6 keys,
-  with fail-closed algorithm dispatch. The ML-DSA-65+Ed25519 composite
-  and SLH-DSA-SHAKE-128f have CI round trips end to end.
-- **rnp-rs 0.1.21** — the first un-yanked release after the 0.1.11–0.1.20
-  yank wave; fresh dependency resolution works again.
-
-## Try it today
+## Upgrade
 
 ```sh
 cargo install confium-cli
 confium threshold keygen --profile pqc-128 --threshold 2 --parties 3
-npm install @confium/confium-wasm
+npm install @confium/confium
 ```
 
-The [playground](/playground/) runs the real v0.10.10 WASM verifier in
-your browser.
+## Explore
+
+- [Dealer-less DKG and SPDZ active security](/concepts/dealer-less-dkg-active-security/)
+- [Threshold-PRF SLH-DSA](/concepts/threshold-prf-slh-dsa/)
+- [Threshold ML-DSA](/concepts/talus-one-round-ml-dsa/)
+- [Threshold ML-KEM](/concepts/mpc-over-fo-ml-kem/)
