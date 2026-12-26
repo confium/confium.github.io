@@ -18,6 +18,28 @@ const EXTRA_CRATES = new Set(['confium-log-edge', 'confium-terraform-provider', 
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
+describe('catalog package model', () => {
+  it('exposes confium as the single package with module paths', () => {
+    expect(catalog.package.name).toBe('confium');
+    expect(catalog.package.version).toBe(catalog.workspaceVersion);
+    expect(catalog.package.install).toBe('cargo add confium');
+    expect(catalog.package.modules).toBeGreaterThan(50);
+    expect(catalog.package.modules).toBe(catalog.crates.filter((c) => c.module !== null).length);
+  });
+
+  it('gives every re-exported crate a unique confium::<module> path', () => {
+    const modules = catalog.crates.filter((c) => c.module !== null).map((c) => c.module);
+    expect(new Set(modules).size).toBe(modules.length);
+    const byName = new Map(catalog.crates.map((c) => [c.name, c]));
+    expect(byName.get('confium-core')?.module).toBe('engine');
+    expect(byName.get('confium-tc-ml-dsa')?.module).toBe('tc_ml_dsa');
+    expect(byName.get('confium-tc-ml-dsa')?.feature).toBe('research');
+    // Bindings and binaries are user-facing packages, not modules.
+    expect(byName.get('confium-wasm')?.module).toBeNull();
+    expect(byName.get('confium-cli')?.module).toBeNull();
+  });
+});
+
 describe('ecosystem data', () => {
   it('lists https repositories with a role and detail', () => {
     expect(repositories.length).toBeGreaterThanOrEqual(8);
