@@ -12,7 +12,7 @@ import catalog from '../../data/crates.json';
 import versions from '../../data/versions.json';
 
 const stats = [
-  { label: 'Workspace crates', value: String(catalog.crates.length), href: '/ecosystem/crates/' },
+  { label: 'Package modules', value: String(catalog.package.modules), href: '/ecosystem/crates/' },
   { label: 'Deployment modes', value: String(deploymentModes.length), href: '/ecosystem/modes/' },
   { label: 'Repositories', value: String(repositories.length), href: '#repositories' },
   { label: 'Engine version', value: versions.engine, href: '/ecosystem/bindings/' },
@@ -140,8 +140,9 @@ const mechanics = [
       <p class="mono-label">The workspace</p>
       <h2 class="mt-2 font-sans text-2xl font-bold">Crate catalogue</h2>
       <p class="mt-1 text-sm text-muted max-w-2xl">
-        All {catalog.crates.length} workspace crates at engine {catalog.workspaceVersion}, grouped into
-        {catalog.pillars.length} pillars and generated from the workspace manifests.
+        One package — <span class="font-mono">{catalog.package.name}</span> — re-exporting
+        {catalog.package.modules} workspace crates as modules at engine {catalog.workspaceVersion},
+        grouped into {catalog.pillars.length} pillars and generated from the workspace manifests.
       </p>
       <div class="mt-4 flex flex-wrap gap-2">
         {catalog.pillars.map((p) => (

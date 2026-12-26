@@ -1,5 +1,12 @@
 {
   "workspaceVersion": "0.10.22",
+  "package": {
+    "name": "confium",
+    "version": "0.10.22",
+    "install": "cargo add confium",
+    "description": "The single user-facing Rust package: every other published workspace crate is re-exported as one of its modules.",
+    "modules": 69
+  },
   "pillars": [
     {
       "id": "engine",
@@ -74,6 +81,8 @@
       "pillar": "engine",
       "status": "production",
       "published": true,
+      "module": "api",
+      "feature": null,
       "docs": "https://docs.rs/confium-api",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-api"
     },
@@ -83,6 +92,8 @@
       "pillar": "engine",
       "status": "production",
       "published": true,
+      "module": "engine",
+      "feature": null,
       "docs": "https://docs.rs/confium-core",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-core"
     },
@@ -92,6 +103,8 @@
       "pillar": "engine",
       "status": "production",
       "published": true,
+      "module": "macros",
+      "feature": null,
       "docs": "https://docs.rs/confium-macros",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-macros"
     },
@@ -101,6 +114,8 @@
       "pillar": "engine",
       "status": "production",
       "published": true,
+      "module": "mock_plugin",
+      "feature": "testing",
       "docs": "https://docs.rs/confium-mock-plugin",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-mock-plugin"
     },
@@ -110,6 +125,8 @@
       "pillar": "engine",
       "status": "production",
       "published": true,
+      "module": "sandbox_process",
+      "feature": "services",
       "docs": "https://docs.rs/confium-sandbox-process",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-sandbox-process"
     },
@@ -119,6 +136,8 @@
       "pillar": "engine",
       "status": "production",
       "published": true,
+      "module": "sandbox_wasm",
+      "feature": "sandbox-wasm",
       "docs": "https://docs.rs/confium-sandbox-wasm",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-sandbox-wasm"
     },
@@ -128,6 +147,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "hqc",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-hqc",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-hqc"
     },
@@ -137,6 +158,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "hybrid_kem",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-hybrid-kem",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-hybrid-kem"
     },
@@ -146,6 +169,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc"
     },
@@ -155,6 +180,8 @@
       "pillar": "threshold",
       "status": "research",
       "published": true,
+      "module": "tc_bls",
+      "feature": "research",
       "docs": "https://docs.rs/confium-tc-bls",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-bls"
     },
@@ -164,6 +191,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc_cmp20",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-cmp20",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-cmp20"
     },
@@ -173,6 +202,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc_core",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-core",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-core"
     },
@@ -182,6 +213,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc_ecdh",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-ecdh",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-ecdh"
     },
@@ -191,6 +224,8 @@
       "pillar": "threshold",
       "status": "research",
       "published": true,
+      "module": "tc_ecies_p256",
+      "feature": "research",
       "docs": "https://docs.rs/confium-tc-ecies-p256",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-ecies-p256"
     },
@@ -200,6 +235,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc_elgamal_p256",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-elgamal-p256",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-elgamal-p256"
     },
@@ -209,6 +246,8 @@
       "pillar": "threshold",
       "status": "research",
       "published": true,
+      "module": "tc_fhe_bfv",
+      "feature": "research",
       "docs": "https://docs.rs/confium-tc-fhe-bfv",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-fhe-bfv"
     },
@@ -218,6 +257,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc_frost_ed25519",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-frost-ed25519",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-ed25519"
     },
@@ -227,6 +268,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc_frost_ed448",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-frost-ed448",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-ed448"
     },
@@ -236,6 +279,8 @@
       "pillar": "threshold",
       "status": "research",
       "published": true,
+      "module": "tc_frost_ml_dsa_65",
+      "feature": "research",
       "docs": "https://docs.rs/confium-tc-frost-ml-dsa-65",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-ml-dsa-65"
     },
@@ -245,6 +290,8 @@
       "pillar": "threshold",
       "status": "research",
       "published": true,
+      "module": "tc_frost_ml_dsa_87",
+      "feature": "research",
       "docs": "https://docs.rs/confium-tc-frost-ml-dsa-87",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-ml-dsa-87"
     },
@@ -254,6 +301,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc_frost_p256",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-frost-p256",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-p256"
     },
@@ -263,6 +312,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc_frost_secp256k1",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-frost-secp256k1",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-frost-secp256k1"
     },
@@ -272,6 +323,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc_gg18",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-gg18",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-gg18"
     },
@@ -281,6 +334,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc_keys",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-keys",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-keys"
     },
@@ -290,6 +345,8 @@
       "pillar": "threshold",
       "status": "research",
       "published": false,
+      "module": null,
+      "feature": null,
       "docs": "https://github.com/confium/confium/tree/main/crates/confium-tc-mayo",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-mayo"
     },
@@ -299,6 +356,8 @@
       "pillar": "threshold",
       "status": "research",
       "published": true,
+      "module": "tc_ml_dsa",
+      "feature": "research",
       "docs": "https://docs.rs/confium-tc-ml-dsa",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-ml-dsa"
     },
@@ -308,6 +367,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc_ml_kem",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-ml-kem",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-ml-kem"
     },
@@ -317,6 +378,8 @@
       "pillar": "threshold",
       "status": "production",
       "published": true,
+      "module": "tc_rsa",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-rsa",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-rsa"
     },
@@ -326,6 +389,8 @@
       "pillar": "threshold",
       "status": "research",
       "published": true,
+      "module": "tc_slh_dsa",
+      "feature": "research",
       "docs": "https://docs.rs/confium-tc-slh-dsa",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-slh-dsa"
     },
@@ -335,6 +400,8 @@
       "pillar": "crypto",
       "status": "production",
       "published": true,
+      "module": "attributes",
+      "feature": "pki",
       "docs": "https://docs.rs/confium-attributes",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-attributes"
     },
@@ -344,6 +411,8 @@
       "pillar": "crypto",
       "status": "production",
       "published": true,
+      "module": "bp512",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-bp512",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-bp512"
     },
@@ -353,6 +422,8 @@
       "pillar": "crypto",
       "status": "production",
       "published": true,
+      "module": "composite",
+      "feature": "pki",
       "docs": "https://docs.rs/confium-composite",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-composite"
     },
@@ -362,6 +433,8 @@
       "pillar": "crypto",
       "status": "production",
       "published": true,
+      "module": "composite_threshold",
+      "feature": "pki",
       "docs": "https://docs.rs/confium-composite-threshold",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-composite-threshold"
     },
@@ -371,6 +444,8 @@
       "pillar": "crypto",
       "status": "production",
       "published": true,
+      "module": "crypto_vss",
+      "feature": "crypto-vss",
       "docs": "https://docs.rs/confium-crypto-vss",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-crypto-vss"
     },
@@ -380,6 +455,8 @@
       "pillar": "crypto",
       "status": "production",
       "published": true,
+      "module": "crypto_zk",
+      "feature": "crypto-zk",
       "docs": "https://docs.rs/confium-crypto-zk",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-crypto-zk"
     },
@@ -389,6 +466,8 @@
       "pillar": "crypto",
       "status": "production",
       "published": true,
+      "module": "privacy",
+      "feature": "privacy",
       "docs": "https://docs.rs/confium-privacy",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-privacy"
     },
@@ -398,6 +477,8 @@
       "pillar": "crypto",
       "status": "research",
       "published": true,
+      "module": "ring",
+      "feature": "research",
       "docs": "https://docs.rs/confium-ring",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-ring"
     },
@@ -407,6 +488,8 @@
       "pillar": "crypto",
       "status": "research",
       "published": false,
+      "module": null,
+      "feature": null,
       "docs": "https://github.com/confium/confium/tree/main/crates/confium-verify-pqc",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-verify-pqc"
     },
@@ -416,6 +499,8 @@
       "pillar": "pki",
       "status": "production",
       "published": true,
+      "module": "cbom",
+      "feature": "cbom",
       "docs": "https://docs.rs/confium-cbom",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-cbom"
     },
@@ -425,6 +510,8 @@
       "pillar": "pki",
       "status": "production",
       "published": true,
+      "module": "pki",
+      "feature": "pki",
       "docs": "https://docs.rs/confium-pki",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-pki"
     },
@@ -434,6 +521,8 @@
       "pillar": "pki",
       "status": "production",
       "published": true,
+      "module": "pki_tc",
+      "feature": "pki",
       "docs": "https://docs.rs/confium-pki-tc",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-pki-tc"
     },
@@ -443,6 +532,8 @@
       "pillar": "transparency",
       "status": "production",
       "published": true,
+      "module": null,
+      "feature": null,
       "docs": "https://docs.rs/confium-log-monitor",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-log-monitor"
     },
@@ -452,6 +543,8 @@
       "pillar": "transparency",
       "status": "production",
       "published": true,
+      "module": null,
+      "feature": null,
       "docs": "https://docs.rs/confium-log-server",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-log-server"
     },
@@ -461,6 +554,8 @@
       "pillar": "transparency",
       "status": "production",
       "published": true,
+      "module": "publish",
+      "feature": "publish",
       "docs": "https://docs.rs/confium-publish",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-publish"
     },
@@ -470,6 +565,8 @@
       "pillar": "transparency",
       "status": "production",
       "published": true,
+      "module": "registry",
+      "feature": "registry",
       "docs": "https://docs.rs/confium-registry",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-registry"
     },
@@ -479,6 +576,8 @@
       "pillar": "transparency",
       "status": "production",
       "published": true,
+      "module": "transparency",
+      "feature": "transparency",
       "docs": "https://docs.rs/confium-transparency",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-transparency"
     },
@@ -488,6 +587,8 @@
       "pillar": "network",
       "status": "production",
       "published": true,
+      "module": "net",
+      "feature": "net",
       "docs": "https://docs.rs/confium-net",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-net"
     },
@@ -497,6 +598,8 @@
       "pillar": "network",
       "status": "production",
       "published": true,
+      "module": "net_noise",
+      "feature": "net-noise",
       "docs": "https://docs.rs/confium-net-noise",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-net-noise"
     },
@@ -506,6 +609,8 @@
       "pillar": "network",
       "status": "production",
       "published": true,
+      "module": "net_quic",
+      "feature": "net-quic",
       "docs": "https://docs.rs/confium-net-quic",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-net-quic"
     },
@@ -515,6 +620,8 @@
       "pillar": "network",
       "status": "production",
       "published": true,
+      "module": "net_tcp",
+      "feature": "net-tcp",
       "docs": "https://docs.rs/confium-net-tcp",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-net-tcp"
     },
@@ -524,6 +631,8 @@
       "pillar": "network",
       "status": "production",
       "published": true,
+      "module": "net_ws",
+      "feature": "net-ws",
       "docs": "https://docs.rs/confium-net-ws",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-net-ws"
     },
@@ -533,6 +642,8 @@
       "pillar": "storage",
       "status": "production",
       "published": true,
+      "module": "store",
+      "feature": "store",
       "docs": "https://docs.rs/confium-store",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-store"
     },
@@ -542,6 +653,8 @@
       "pillar": "storage",
       "status": "production",
       "published": true,
+      "module": "store_cloud",
+      "feature": "store-cloud",
       "docs": "https://docs.rs/confium-store-cloud",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-store-cloud"
     },
@@ -551,6 +664,8 @@
       "pillar": "storage",
       "status": "production",
       "published": true,
+      "module": "store_openpgp_card",
+      "feature": "store-openpgp-card",
       "docs": "https://docs.rs/confium-store-openpgp-card",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-store-openpgp-card"
     },
@@ -560,6 +675,8 @@
       "pillar": "storage",
       "status": "production",
       "published": true,
+      "module": "store_pkcs11",
+      "feature": "store-pkcs11",
       "docs": "https://docs.rs/confium-store-pkcs11",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-store-pkcs11"
     },
@@ -569,6 +686,8 @@
       "pillar": "storage",
       "status": "production",
       "published": true,
+      "module": "store_tpm",
+      "feature": "store-tpm",
       "docs": "https://docs.rs/confium-store-tpm",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-store-tpm"
     },
@@ -578,6 +697,8 @@
       "pillar": "adapters",
       "status": "production",
       "published": true,
+      "module": "jce_provider",
+      "feature": "adapters",
       "docs": "https://docs.rs/confium-jce-provider",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-jce-provider"
     },
@@ -587,6 +708,8 @@
       "pillar": "adapters",
       "status": "production",
       "published": true,
+      "module": "openssl_provider",
+      "feature": "adapters",
       "docs": "https://docs.rs/confium-openssl-provider",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-openssl-provider"
     },
@@ -596,6 +719,8 @@
       "pillar": "adapters",
       "status": "production",
       "published": true,
+      "module": "pkcs11_server",
+      "feature": "adapters",
       "docs": "https://docs.rs/confium-pkcs11-server",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-pkcs11-server"
     },
@@ -605,6 +730,8 @@
       "pillar": "adapters",
       "status": "production",
       "published": true,
+      "module": "tls_signer",
+      "feature": "adapters",
       "docs": "https://docs.rs/confium-tls-signer",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tls-signer"
     },
@@ -614,6 +741,8 @@
       "pillar": "services",
       "status": "production",
       "published": true,
+      "module": "coordinator",
+      "feature": "services",
       "docs": "https://docs.rs/confium-coordinator",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-coordinator"
     },
@@ -623,6 +752,8 @@
       "pillar": "services",
       "status": "production",
       "published": true,
+      "module": "observability",
+      "feature": "observability",
       "docs": "https://docs.rs/confium-observability",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-observability"
     },
@@ -632,6 +763,8 @@
       "pillar": "services",
       "status": "production",
       "published": true,
+      "module": "oidc",
+      "feature": "keyless",
       "docs": "https://docs.rs/confium-oidc",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-oidc"
     },
@@ -641,6 +774,8 @@
       "pillar": "services",
       "status": "production",
       "published": false,
+      "module": null,
+      "feature": null,
       "docs": "https://github.com/confium/confium/tree/main/crates/confium-signerd",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-signerd"
     },
@@ -650,6 +785,8 @@
       "pillar": "services",
       "status": "production",
       "published": true,
+      "module": "verify_server",
+      "feature": "verify",
       "docs": "https://docs.rs/confium-verify-server",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-verify-server"
     },
@@ -659,6 +796,8 @@
       "pillar": "products",
       "status": "production",
       "published": true,
+      "module": null,
+      "feature": null,
       "docs": "https://docs.rs/confium",
       "source": "https://github.com/confium/confium/tree/main/crates/confium"
     },
@@ -668,6 +807,8 @@
       "pillar": "products",
       "status": "production",
       "published": true,
+      "module": "keyless",
+      "feature": "keyless",
       "docs": "https://docs.rs/confium-keyless",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-keyless"
     },
@@ -677,6 +818,8 @@
       "pillar": "products",
       "status": "production",
       "published": true,
+      "module": "signatif",
+      "feature": "signatif",
       "docs": "https://docs.rs/confium-signatif",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-signatif"
     },
@@ -686,6 +829,8 @@
       "pillar": "products",
       "status": "production",
       "published": true,
+      "module": "threshold",
+      "feature": "threshold",
       "docs": "https://docs.rs/confium-threshold",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-threshold"
     },
@@ -695,6 +840,8 @@
       "pillar": "products",
       "status": "production",
       "published": true,
+      "module": "verify",
+      "feature": "verify",
       "docs": "https://docs.rs/confium-verify",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-verify"
     },
@@ -704,6 +851,8 @@
       "pillar": "surfaces",
       "status": "production",
       "published": true,
+      "module": null,
+      "feature": null,
       "docs": "https://docs.rs/confium-cli",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-cli"
     },
@@ -713,6 +862,8 @@
       "pillar": "surfaces",
       "status": "production",
       "published": true,
+      "module": "daemon",
+      "feature": "services",
       "docs": "https://docs.rs/confium-daemon",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-daemon"
     },
@@ -722,6 +873,8 @@
       "pillar": "surfaces",
       "status": "production",
       "published": false,
+      "module": null,
+      "feature": null,
       "docs": "https://github.com/confium/confium/tree/main/crates/confium-go-bridge",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-go-bridge"
     },
@@ -731,6 +884,8 @@
       "pillar": "surfaces",
       "status": "production",
       "published": true,
+      "module": null,
+      "feature": null,
       "docs": "https://docs.rs/confium-node",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-node"
     },
@@ -740,6 +895,8 @@
       "pillar": "surfaces",
       "status": "production",
       "published": true,
+      "module": null,
+      "feature": null,
       "docs": "https://docs.rs/confium-wasm",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-wasm"
     },
@@ -749,6 +906,8 @@
       "pillar": "ops",
       "status": "production",
       "published": true,
+      "module": "ceremony",
+      "feature": "ceremony",
       "docs": "https://docs.rs/confium-ceremony",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-ceremony"
     },
@@ -758,6 +917,8 @@
       "pillar": "ops",
       "status": "production",
       "published": true,
+      "module": "deployment",
+      "feature": "deployment",
       "docs": "https://docs.rs/confium-deployment",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-deployment"
     },
@@ -767,6 +928,8 @@
       "pillar": "ops",
       "status": "production",
       "published": true,
+      "module": null,
+      "feature": null,
       "docs": "https://docs.rs/confium-operator",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-operator"
     },
@@ -776,6 +939,8 @@
       "pillar": "ops",
       "status": "production",
       "published": true,
+      "module": "patterns",
+      "feature": "patterns",
       "docs": "https://docs.rs/confium-patterns",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-patterns"
     },
@@ -785,6 +950,8 @@
       "pillar": "quality",
       "status": "production",
       "published": false,
+      "module": null,
+      "feature": null,
       "docs": "https://github.com/confium/confium/tree/main/crates/confium-acvp",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-acvp"
     },
@@ -794,6 +961,8 @@
       "pillar": "quality",
       "status": "production",
       "published": false,
+      "module": null,
+      "feature": null,
       "docs": "https://github.com/confium/confium/tree/main/crates/confium-benchmarks",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-benchmarks"
     },
@@ -803,6 +972,8 @@
       "pillar": "quality",
       "status": "production",
       "published": false,
+      "module": null,
+      "feature": null,
       "docs": "https://github.com/confium/confium/tree/main/crates/confium-conformance",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-conformance"
     },
@@ -812,6 +983,8 @@
       "pillar": "quality",
       "status": "production",
       "published": true,
+      "module": null,
+      "feature": null,
       "docs": "https://docs.rs/confium-examples",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-examples"
     },
@@ -821,6 +994,8 @@
       "pillar": "quality",
       "status": "production",
       "published": false,
+      "module": null,
+      "feature": null,
       "docs": "https://github.com/confium/confium/tree/main/crates/confium-fuzz",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-fuzz"
     },
@@ -830,6 +1005,8 @@
       "pillar": "quality",
       "status": "production",
       "published": false,
+      "module": null,
+      "feature": null,
       "docs": "https://github.com/confium/confium/tree/main/crates/confium-it",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-it"
     },
@@ -839,6 +1016,8 @@
       "pillar": "quality",
       "status": "production",
       "published": true,
+      "module": "test_harness",
+      "feature": "testing",
       "docs": "https://docs.rs/confium-test-harness",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-test-harness"
     }

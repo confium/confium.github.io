@@ -311,6 +311,57 @@ export function parseCrateManifest(text) {
   return { name, description, published };
 }
 
+/** The facade crate re-exports `confium-core` as `confium::engine`. */
+const MODULE_NAME_OVERRIDES = { 'confium-core': 'engine' };
+
+/**
+ * Module path a workspace crate is re-exported under inside the `confium`
+ * package (`confium-tc-ml-dsa` → `tc_ml_dsa`), or `null` for crates the
+ * facade does not re-export (the package itself, bindings, binaries and
+ * unpublished tooling).
+ */
+export function moduleNameFor(crateName) {
+  if (!crateName.startsWith('confium-')) return null;
+  return MODULE_NAME_OVERRIDES[crateName] ?? crateName.slice('confium-'.length).replace(/-/g, '_');
+}
+
+/**
+ * Map every workspace crate re-exported by the `confium` facade to the
+ * feature that gates it (`null` for always-on modules such as
+ * `confium::engine`). Derived from the facade manifest: optional
+ * dependencies are the modules, and a feature listing `dep:<crate>`
+ * gates it.
+ */
+export function parseFacadeModules(facadeText) {
+  const doc = parseManifestLite(facadeText);
+  const deps = doc.dependencies ?? {};
+  const featureOf = new Map();
+  for (const [feature, list] of Object.entries(doc.features ?? {})) {
+    if (feature === 'default' || feature === 'full') continue;
+    if (!Array.isArray(list)) continue;
+    for (const item of list) {
+      if (typeof item === 'string' && item.startsWith('dep:')) {
+        if (!featureOf.has(item.slice(4))) featureOf.set(item.slice(4), feature);
+      }
+    }
+  }
+  const modules = new Map();
+  for (const [dep, spec] of Object.entries(deps)) {
+    // A dependency can be renamed (`confium_core = { package = "confium-core" }`):
+    // resolve the real crate name from the inline-table `package` key.
+    const pkgMatch =
+      typeof spec === 'string' ? spec.match(/package\s*=\s*"([^"]+)"/) : null;
+    const crate = pkgMatch ? pkgMatch[1] : dep;
+    const module = moduleNameFor(crate);
+    if (module === null) continue;
+    modules.set(crate, {
+      module,
+      feature: featureOf.get(crate) ?? featureOf.get(dep) ?? null,
+    });
+  }
+  return modules;
+}
+
 /**
  * Build the catalogue from the raw manifests.
  *
@@ -319,6 +370,7 @@ export function parseCrateManifest(text) {
  *   to its Cargo.toml text.
  * @returns {{
  *   workspaceVersion: string,
+ *   package: { name: string, version: string, install: string, description: string, modules: number },
  *   pillars: typeof PILLARS,
  *   crates: Array<{
  *     name: string,
@@ -326,6 +378,8 @@ export function parseCrateManifest(text) {
  *     pillar: string,
  *     status: 'production' | 'research',
  *     published: boolean,
+ *     module: string | null,
+ *     feature: string | null,
  *     docs: string,
  *     source: string,
  *   }>,
@@ -334,6 +388,9 @@ export function parseCrateManifest(text) {
 export function buildCrateCatalog({ rootText, manifests }) {
   const { version, members } = parseRootManifest(rootText);
   const pillarIds = new Set(PILLARS.map((p) => p.id));
+  const facade = manifests['crates/confium'];
+  const modules =
+    typeof facade === 'string' ? parseFacadeModules(facade) : new Map();
   const crates = [];
   const seen = new Set();
 
@@ -356,12 +413,18 @@ export function buildCrateCatalog({ rootText, manifests }) {
 
     // The member path is crates/<dir>; the source link follows it.
     const dir = member.replace(/^crates\//, '');
+    const reexport = modules.get(name);
     crates.push({
       name,
       description,
       pillar,
       status: RESEARCH_CRATES.has(name) ? 'research' : 'production',
       published,
+      // The `confium` module path this crate is re-exported under (null for
+      // the package itself, bindings, binaries and unpublished tooling), plus
+      // the feature that gates it (null for always-on modules).
+      module: reexport ? reexport.module : null,
+      feature: reexport ? reexport.feature : null,
       // docs.rs hosts published crates; unpublished ones link to the source tree.
       docs: published
         ? `https://docs.rs/${name}`
@@ -376,7 +439,16 @@ export function buildCrateCatalog({ rootText, manifests }) {
     (a, b) => pillarIndex.get(a.pillar) - pillarIndex.get(b.pillar) || a.name.localeCompare(b.name),
   );
 
-  return { workspaceVersion: version, pillars: PILLARS, crates };
+  const pkg = {
+    name: 'confium',
+    version,
+    install: 'cargo add confium',
+    description:
+      'The single user-facing Rust package: every other published workspace crate is re-exported as one of its modules.',
+    modules: crates.filter((c) => c.module !== null).length,
+  };
+
+  return { workspaceVersion: version, package: pkg, pillars: PILLARS, crates };
 }
 
 /**
