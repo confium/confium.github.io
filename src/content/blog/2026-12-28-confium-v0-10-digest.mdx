@@ -1,0 +1,261 @@
+---
+title: "Confium v0.10.8–v0.10.21: threshold PQC, hardware backends and constant-time proofs"
+description: "One digest for the fourteen v0.10 releases: the post-quantum threshold suite, dealer-free FIPS 204 and SPDZ active security, brainpoolP512r1 and RFC 9980 OpenPGP PQC, hardware-backed stores, constant-time PQC, Kani proofs, and PyPI packaging."
+date: 2026-12-28
+author: Confium Project
+tags: [release, digest, pq, ml-dsa, ml-kem, slh-dsa, tpm, constant-time, kani, python]
+category: digest
+---
+
+# Confium v0.10.8–v0.10.21: threshold PQC, hardware backends and constant-time proofs
+
+Between 2026-12-12 and 2026-12-24 the Confium engine shipped fourteen
+releases, v0.10.8 through v0.10.21. Read one at a time they look like
+changelog entries. Read together they describe a single arc: the
+post-quantum threshold stack stopped being a set of primitives and
+became something a deployment can hold — signing that needs no trusted
+dealer, a decapsulation path that is actively secure, shares that live
+in a TPM or a PKCS#11 token, and code whose constant-time and parser
+properties are checked by machines rather than promised.
+
+This is the one digest for that train. It states the through-line,
+gives the evidence by theme, says what is worth adopting, and closes
+with a per-version list that links each release to its diff. The range
+release notes this post replaces have been folded into that list.
+
+## The through-line
+
+v0.10.8–v0.10.9 turned the post-quantum threshold suite into a
+standard-verifiable matrix: TALUS one-round ML-DSA, computation-grade
+MPC-over-FO ML-KEM, all twelve FIPS 205 SLH-DSA parameter sets, and
+threshold MAYO, every one producing artifacts that an unmodified FIPS
+verifier accepts.
+
+The next releases closed the two obvious holes in that claim. A
+threshold signature is only as trustworthy as the ceremony that made
+the shares, so v0.10.10 added a dealer-less Module-LWE Feldman VSS for
+FIPS 204, and an SPDZ `GF(2^64)` MAC layer that makes threshold ML-KEM
+decapsulation actively secure rather than merely correct. v0.10.11
+brought the classical enterprise curves and the OpenPGP on-ramp:
+brainpoolP512r1 for BSI TR-03111 ecosystems, and RFC 9980
+post-quantum OpenPGP keys through `rnp-rs 0.1.21`.
+
+From v0.10.14 onward the work moved from *what the library computes*
+to *how it runs and what holds the keys*: hardware-backed stores (TPM
+2.0, PKCS#11, OpenPGP-card PC/SC, YubiKey), constant-time arithmetic
+across the threshold PQC paths, Kani machine-checked bounds for the
+wire parsers, verify-only coverage of every NIST Round 3 on-ramp
+candidate, and distribution — the first PyPI wheels, the single npm
+package, the RubyGem, the Go cgo bridge, and a Kubernetes operator.
+
+## Post-quantum threshold suite (v0.10.8–v0.10.9)
+
+- **One-round threshold ML-DSA (TALUS)** — offline BCC-filtered
+  presignatures reduce online signing to a single round while emitting
+  byte-standard FIPS 204 signatures.
+- **MPC-over-FO ML-KEM decapsulation** — threshold ML-KEM never
+  reconstructs the seed in the combiner; the full Fujisaki-Okamoto
+  decapsulation runs over Boolean MPC and preserves FIPS 203 implicit
+  rejection bit-for-bit.
+- **SLH-DSA** — all twelve FIPS 205 parameter sets (SHAKE + SHA2), plus
+  a research Boolean-MPC threshold-PRF layer (`mpc_prf`) for the six
+  `SLH-DSA-SHAKE-*` sets.
+- **Threshold MAYO** — NIST Round 3 on-ramp scheme over `GF(16)` with
+  MDS whipping and Beaver oblivious linear solving, cross-verified
+  byte-for-byte against the official NIST reference implementation.
+- **`hybrid://` transport** — open/closed CFRG combiner registry
+  (`mlkem768`, `mlkem768-x25519`/`xwing`, `mlkem768-p256`,
+  `mlkem1024-p384`, `mlkem1024-p521`); unknown or mismatched combiners
+  fail closed.
+- **Botan plugin** — all core Confium plugin interfaces implemented
+  (hash, AEAD incl. AES-GCM-SIV, RNG, KDF, symmetric, KEM, signature,
+  keyfmt), tested on Linux, macOS, and Windows.
+
+The evidence: 177 official NIST ACVP vectors replayed in CI (ML-DSA,
+ML-KEM, all twelve FIPS 205 SLH-DSA parameter sets), a cross-language
+conformance corpus replayed in Rust, Python, Ruby, Node.js, and
+browser WASM, and every threshold output checking against the
+unmodified standard verifier.
+
+## Dealer-free FIPS 204 and SPDZ active security (v0.10.10–v0.10.11)
+
+- **Dealer-less FIPS 204 signing** — the Module-LWE Feldman VSS DKG
+  now covers ML-DSA-44/65/87: parties jointly commit-reveal `rho`,
+  sample small `(s1_i, s2_i)`, broadcast NTT-domain Feldman
+  commitments, and abort with identifiable attribution on equivocation.
+  The output feeds TALUS one-round signing.
+- **Active-security ML-KEM decapsulation** — SPDZ `GF(2^64)` MACs
+  authenticate every opened Beaver value; the Fiat-Shamir batch check
+  catches a single-bit active corruption mid-Keccak with probability
+  `1 − 2^−64`. Ciphertexts still reproduce FIPS 203 outputs bit-for-bit,
+  including implicit rejection.
+- **Threshold-PRF SLH-DSA** — `confium_tc_slh_dsa::mpc_prf` evaluates
+  `PRF_msg`, FORS leaf generation, and WOTS+ chains inside Boolean MPC
+  for the six `SLH-DSA-SHAKE-*` sets. `SK.seed`/`SK.prf` are never
+  reconstructed and sibling secret leaves never open. Research caveats:
+  semi-honest online MPC, trusted streaming Beaver preprocessor,
+  in-process execution, not constant-time.
+- **MPTS evaluation matrix** — one integration suite runs the shipped
+  threshold PQC matrix (rounds, latency, artifact size, trust grade),
+  backing the published [cost table](/docs/benchmarks/).
+
+## brainpoolP512r1 and RFC 9980 OpenPGP PQC (v0.10.11–v0.10.13)
+
+- **brainpoolP512r1 (RFC 5639)** — a new `confium-bp512` crate with
+  `CMP20-ECDSA-BP512`, `Threshold-ECDH-BP512`, and the
+  `classical-bsi-256` CLI profile for BSI TR-03111 ecosystems.
+  Signatures cross-verify against OpenSSL; the conformance corpus
+  carries a fifth ECDSA fixture.
+- **RFC 9980 OpenPGP post-quantum support** — `confium-store-openpgp-card`
+  builds against `rnp-rs 0.1.21` with the `rnp-pqc` feature: version-6
+  composite key generation for ML-KEM/ML-DSA composites and standalone
+  SLH-DSA, with fail-closed algorithm dispatch.
+- **JavaScript binding** — the JS side of `@confium/confium-wasm` cut
+  over to `confium-ts` (v0.10.12).
+
+## Threshold BLS12-381 and pure ML-KEM TLS 1.3 groups (v0.10.14)
+
+`confium-tc-bls` is a real BLS12-381 implementation on zkcrypto's
+`bls12_381`: the `min_pk` ciphersuite with 48-byte G1 public keys and
+96-byte G2 signatures, RFC 9380 hash-to-curve with the Basic-scheme
+DST, Shamir keygen (`keygen(t, n)`, `partial_sign`, Lagrange
+`aggregate_partials`), a pairing verification check, and
+interoperability in both directions with `blst` (`min_pk`). Duplicate
+indices, zero indices, and below-threshold sets return typed errors.
+
+`confium-tls-signer::kex` adds the three pure ML-KEM groups of
+draft-ietf-tls-mlkem alongside the three hybrid groups:
+
+| TLS group | IANA value | Client share | Server share | Shared secret |
+|-----------|------------|-------------:|-------------:|--------------:|
+| `MLKEM512` | `0x0200` | 800 B | 768 B | 32 B |
+| `MLKEM768` | `0x0201` | 1184 B | 1088 B | 32 B |
+| `MLKEM1024` | `0x0202` | 1568 B | 1568 B | 32 B |
+
+`KemGroup` covers all six groups, `KemShare` validates framing, and
+the rustls adapters expose `ML_KEM_512/768/1024` alongside the hybrid
+groups. The same release carried P-521 threshold ECDH, threshold
+hybrid KEM for every instance, `CMP20-ECDSA-secp256k1`, proactive share
+refresh across schemes, FN-DSA and HAWK verify-only backends, the
+dudect timing harness, the first Kani proof, and the cross-scheme cost
+table.
+
+## Hardware backends, constant-time PQC and formal verification (v0.10.14–v0.10.21)
+
+**Hardware-backed stores**
+
+- **TPM 2.0 sealed storage** (`confium-store-tpm`, `tpm` feature) —
+  private keys are sealed under a configured parent key with
+  `TPM2_Create` and loaded/unsealed on demand; public keys and
+  signatures are stored alongside. Tested against `swtpm` in Linux CI.
+- **PKCS#11 backend** — real module load, session/login, `sign`,
+  `get_secret` (object handle), and `enumerate`, exercised against
+  SoftHSM2.
+- **OpenPGP-card PC/SC backend** plus **YubiKey hardware-rooted**
+  composite signing, sealed-share, and attestation identity flows.
+
+**Security and assurance**
+
+- **Constant-time threshold PQC** — branch-free scalar and GF(2^8)
+  arithmetic, GF(16) multiply/invert with LLVM loop-unswitching
+  blocked, masked Gauss-Jordan elimination, constant-time hash
+  comparisons, and branch-free MPC-over-FO arithmetic. Nine dudect
+  timing checks run weekly in CI.
+- **Kani formal verification** — proven bounds for the OTS wire cursor,
+  COSE/CBOR reader, share framing prefix, ML-KEM PQ-wrap length prefix,
+  and subprocess frame-length parser.
+- **Verify-only coverage completed** — the SDitH backend completes all
+  nine NIST Round 3 on-ramp candidates: FAEST, HAWK, MAYO, MQOM,
+  QR-UOV, SDitH, SNOVA, SQIsign, and UOV.
+- **Privacy fix** — secure aggregation never generates a zero pairwise
+  mask.
+
+**Platform and tooling**
+
+- **Go bridge** (`confium-go-bridge`) for cgo bindings.
+- **Kubernetes operator** reconciles signing ceremonies via `kube-rs`.
+- **HQC (FIPS 207) KEM support**, and verify-only MQOM, QR-UOV, UOV,
+  and SNOVA backends, arrived in v0.10.15; SDitH in v0.10.21.
+- **Rust 1.101 compatibility** across the workspace (clippy lints and
+  test-module ordering), and `missing_docs` enabled across crates.
+- **Python `confium` 0.10.21.0** — published on PyPI (wheels + sdist)
+  with the current binding surface, including `CMP20-ECDSA-SECP256K1`
+  conformance replay.
+
+The [SOTA 2027 hardening post](/blog/2026-12-19-sota-2027-hardening/)
+records the gates around this work — the unsafe-code policy, CodeQL,
+cargo-vet, a 78% coverage gate — and what is still tracked.
+
+## Packaging: PyPI, npm, RubyGems, and the Go bridge (v0.10.11–v0.10.21)
+
+- **`pip install confium`** — the first PyPI wheels (Linux
+  x86_64/aarch64, macOS x86_64/arm64, Windows x64) plus sdist, carrying
+  the full Python binding surface including `confium.tc` and
+  `confium.tc_pqc`.
+- **Release pipeline hardening** — fail-fast guard for unpublished
+  crates, `confium-ci` release PR authorship, automatic docs versions
+  table, and Homebrew tap bumps resolved from crates.io.
+- **Node.js + browser WASM** — `npm install @confium/confium` (one
+  package, `./wasm` subpath for browser verification).
+- **Ruby** — `gem install confium`.
+- **Rust** — `cargo add confium`, or `cargo install confium-cli`.
+- **Site data** — the generated [crate catalogue](/ecosystem/crates/),
+  [ecosystem map](/ecosystem/), and [bindings map](/ecosystem/bindings/).
+
+`python-publish` runs via PyPI trusted publishing (OIDC), and the
+Shipped Artifact Audit replays the shared conformance corpus against
+artifacts installed from crates.io, PyPI, RubyGems, and npm.
+
+## What to adopt
+
+If you run a threshold ceremony, upgrade your bindings and the CLI —
+`pip install --upgrade confium`, `npm install @confium/confium`,
+`gem install confium`, `cargo install confium-cli` — and pick the
+scheme you need by profile:
+
+- `pqc-128` for the post-quantum quorum. `confium threshold keygen
+  --profile pqc-128 --threshold 2 --parties 3` generates the shares.
+- `classical-bsi-256` for BSI TR-03111 ecosystems (brainpoolP512r1),
+  `classical-secp256k1` for blockchain custody.
+- Enable the `tpm` feature (or a PKCS#11 module, or an OpenPGP card)
+  when the share should not sit in process memory.
+- For TLS, the pure ML-KEM named groups are exposed alongside the
+  hybrids through `confium-tls-signer::kex`.
+
+Two caveats worth reading before adopting: threshold-PRF SLH-DSA is a
+research layer (semi-honest online MPC, a trusted streaming Beaver
+preprocessor, in-process execution, not constant-time), and the Kani
+proofs cover parser bounds, not protocol state machines.
+
+## Releases in this train
+
+Dates are the release tag dates of `confium-wasm-v0.10.x` (UTC). Each
+version links to its diff against the previous tag; the [changelog](https://github.com/confium/confium/blob/main/CHANGELOG.md)
+and the [compare views](https://github.com/confium/confium/compare/confium-wasm-v0.10.7...confium-wasm-v0.10.21)
+carry the per-version detail.
+
+- <a id="v0-10-8"></a> **v0.10.8** — 2026-12-12 — Post-quantum threshold suite: TALUS one-round ML-DSA, MPC-over-FO ML-KEM, SLH-DSA, threshold MAYO; `pqc-*` CLI profiles. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.7...confium-wasm-v0.10.8)
+- <a id="v0-10-9"></a> **v0.10.9** — 2026-12-13 — Selectable CFRG `hybrid://` combiners; dealer-less DKG over `hybrid://`; computation-grade FIPS 203 MPC-over-FO decapsulation. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.8...confium-wasm-v0.10.9)
+- <a id="v0-10-10"></a> **v0.10.10** — 2026-12-13 — Dealer-less ML-DSA DKG; SPDZ `GF(2^64)` MACs for ML-KEM decapsulation; threshold-PRF SLH-DSA; MPTS evaluation matrix. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.9...confium-wasm-v0.10.10)
+- <a id="v0-10-11"></a> **v0.10.11** — 2026-12-14 — brainpoolP512r1 (RFC 5639); RFC 9980 OpenPGP PQC via `rnp-rs 0.1.21`. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.10...confium-wasm-v0.10.11)
+- <a id="v0-10-12"></a> **v0.10.12** — 2026-12-15 — JS binding cut over to `confium-ts`. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.11...confium-wasm-v0.10.12)
+- <a id="v0-10-13"></a> **v0.10.13** — 2026-12-16 — Publish-ready Python wheel and brainpool audit replay. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.12...confium-wasm-v0.10.13)
+- <a id="v0-10-14"></a> **v0.10.14** — 2026-12-20 — Threshold BLS12-381; pure ML-KEM TLS 1.3 groups; P-521 threshold ECDH; secp256k1; proactive share refresh; dudect timing harness; first Kani proof; cost table. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.13...confium-wasm-v0.10.14)
+- <a id="v0-10-15"></a> **v0.10.15** — 2026-12-21 — HQC (FIPS 207) KEM; verify-only MQOM, QR-UOV, UOV, SNOVA; ML-DSA proactive share refresh; Node binding renamed to bare npm `confium`. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.14...confium-wasm-v0.10.15)
+- <a id="v0-10-16"></a> **v0.10.16** — 2026-12-23 — YubiKey hardware-rooted flows; OpenPGP-card PC/SC and PKCS#11 backends; Kani proofs for the OTS wire cursor; Go bridge; Kubernetes operator; zero pairwise-mask privacy fix. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.15...confium-wasm-v0.10.16)
+- <a id="v0-10-17"></a> **v0.10.17** — 2026-12-23 — Kani proofs for the COSE CBOR reader bounds. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.16...confium-wasm-v0.10.17)
+- <a id="v0-10-18"></a> **v0.10.18** — 2026-12-23 — Constant-time scalar and GF(2^8) arithmetic; constant-time GF(16) arithmetic; constant-time hash comparisons; masked Gauss-Jordan elimination. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.17...confium-wasm-v0.10.18)
+- <a id="v0-10-19"></a> **v0.10.19** — 2026-12-24 — Constant-time MPC-over-FO arithmetic; LLVM loop-unswitching blocked on masked GF(16) multiply. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.18...confium-wasm-v0.10.19)
+- <a id="v0-10-20"></a> **v0.10.20** — 2026-12-24 — Kani proof for share framing bounds; audit of the remaining constant-time layers. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.19...confium-wasm-v0.10.20)
+- <a id="v0-10-21"></a> **v0.10.21** — 2026-12-24 — TPM 2.0 sealed storage; SDitH verify-only backend; Kani proofs for wire framing length prefixes; Python `confium` 0.10.21.0. [diff](https://github.com/confium/confium/compare/confium-wasm-v0.10.20...confium-wasm-v0.10.21)
+
+## Explore
+
+- [TALUS one-round ML-DSA](/concepts/talus-one-round-ml-dsa/)
+- [MPC-over-FO ML-KEM](/concepts/mpc-over-fo-ml-kem/)
+- [Threshold-PRF SLH-DSA](/concepts/threshold-prf-slh-dsa/)
+- [Dealer-less DKG and SPDZ active security](/concepts/dealer-less-dkg-active-security/)
+- [hybrid:// CFRG combiners](/concepts/hybrid-transport-cfrg-combiners/)
+- [Capabilities and measured matrix](/docs/capabilities/)
+- [PQ migration guide](/docs/pq-migration/)
+- [Python binding](/software/python/), [Ruby binding](/software/ruby/), [Node and WASM](/software/node/), [Store backends](/software/store/)

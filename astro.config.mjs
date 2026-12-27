@@ -4,6 +4,18 @@ import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import tailwindcss from '@tailwindcss/vite';
 
+// v0.10 range release notes were folded into the 2026-12-28 digest
+// (src/content/blog/2026-12-28-confium-v0-10-digest.mdx). Their URLs
+// redirect to the matching per-version anchor in the digest; the
+// sitemap must not list the retired URLs.
+const FOLDED_V0_10_POSTS = [
+  '2026-12-13-post-quantum-threshold-suite',
+  '2026-12-13-dealer-free-active-security',
+  '2026-12-16-ecosystem-pypi-brainpool-rfc9980',
+  '2026-12-19-threshold-bls-and-pure-mlkem-tls',
+  '2026-12-24-v0-10-21-hardware-ct-verification',
+];
+
 // Confium public website.
 //
 // Mirrors the sister RNP site architecture (rnpgp.org):
@@ -29,9 +41,28 @@ export default defineConfig({
     '/crates/transparency': '/software/rust/docs/crates/transparency/',
     // Upstream crates index links to https://www.confium.org/confium/ (RustDoc).
     '/confium': '/software/rust/',
+    // Folded v0.10 range release notes: redirect to the per-version
+    // anchor in the digest (anchor ids live on the per-version list).
+    '/blog/2026-12-13-post-quantum-threshold-suite':
+      '/blog/2026-12-28-confium-v0-10-digest/#v0-10-8',
+    '/blog/2026-12-13-dealer-free-active-security':
+      '/blog/2026-12-28-confium-v0-10-digest/#v0-10-10',
+    '/blog/2026-12-16-ecosystem-pypi-brainpool-rfc9980':
+      '/blog/2026-12-28-confium-v0-10-digest/#v0-10-11',
+    '/blog/2026-12-19-threshold-bls-and-pure-mlkem-tls':
+      '/blog/2026-12-28-confium-v0-10-digest/#v0-10-14',
+    '/blog/2026-12-24-v0-10-21-hardware-ct-verification':
+      '/blog/2026-12-28-confium-v0-10-digest/#v0-10-14',
   },
   compressHTML: true,
-  integrations: [vue(), sitemap(), mdx()],
+  integrations: [
+    vue(),
+    sitemap({
+      filter: (page) =>
+        !FOLDED_V0_10_POSTS.some((slug) => page.includes(`/blog/${slug}/`)),
+    }),
+    mdx(),
+  ],
   vite: {
     plugins: [tailwindcss()],
     resolve: {
