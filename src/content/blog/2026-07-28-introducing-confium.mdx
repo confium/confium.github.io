@@ -37,7 +37,265 @@ PKCS#11, OpenSSL, and JCE consumers accept them.
   package for Node.js + browser WASM (`npm install @confium/confium`),
   and a Go cgo bridge.
 
-## Quick start
+## The problem Confium exists to solve
+
+A conventional signing infrastructure has one shape: a key, and a
+machine that holds it. Everything else — the ceremony, the audit, the
+vendor, the compliance paperwork — exists to protect that one shape.
+It fails in three distinct ways, and Confium addresses all three.
+
+The first failure is **compromise**. Steal the signing key and you can
+sign anything, whenever you like, and the forgeries are
+indistinguishable from legitimate output. Retiring the key does not
+retroactively invalidate what was forged. The usual mitigations —
+hardware security modules, dual control, strict procedures — reduce the
+probability of theft; they do not change the consequence.
+
+The second failure is **silent issuance**. A certificate proves "the
+issuer signed this". It does not prove "this is the only certificate
+the issuer signed for this subject", or "this is the same certificate
+every other relying party sees". An issuer that issues something it
+should not have produces no observable event at all. Until someone
+compares notes, the artifact is valid.
+
+The third failure is **the quantum deadline**. Every classical
+signature algorithm in production — RSA, ECDSA, Ed25519 — is breakable
+by a sufficiently large quantum computer, and documents signed today
+may need to remain trustworthy for decades. Replacing an installed base
+of issuers and verifiers on a single flag day is not a realistic
+programme.
+
+Confium's answer to the first two is to remove the single key: the
+secret is split across N parties and T of them must cooperate, so
+compromise of any T−1 parties yields nothing. Its answer to the third
+is to make post-quantum algorithms available behind the same interfaces
+and the same artifacts, so migration is a software upgrade rather than
+a hardware replacement. Its answer to silence is a log: every issuance
+can be anchored into an append-only Merkle tree that any third party
+can audit.
+
+## The model: T-of-N, and two honest trust grades
+
+A Confium deployment with threshold `T`-of-`N` tolerates compromise of
+up to `T - 1` parties without losing the ability to operate, and
+without letting an attacker forge or recover secrets alone. The secret
+exists as a point on a degree-`T - 1` polynomial; each party holds one
+point, any `T` points determine the polynomial, and fewer reveal
+nothing. In the schemes that matter operationally the secret is never
+reconstructed at all — each party computes a partial signature from its
+share and the partials combine into one standard signature.
+
+Not every scheme gets there the same way, and Confium says which is
+which rather than blurring the distinction. Each crate's `SECURITY.md`
+assigns one of two grades:
+
+- **Computation-grade** — the private key is never reconstructed
+  anywhere during the ceremony. This covers the classical threshold
+  schemes (CMP20, FROST, Shoup RSA, threshold ECDH over the P-curves)
+  and the post-quantum MPC layers: TALUS one-round ML-DSA with
+  dealer-less Module-LWE DKG, MPC-over-FO ML-KEM with SPDZ MACs, the
+  Boolean-MPC threshold-PRF SLH-DSA path, and threshold MAYO.
+- **Control-grade** — `T - 1` shares reveal nothing
+  information-theoretically, but a hardened combiner transiently
+  reconstructs a seed in memory to run the unmodified standard
+  primitive, then immediately zeroizes. This covers the dealer paths of
+  threshold ML-KEM and SLH-DSA, and threshold ECDH over X25519/X448.
+
+A deployment that needs "no single machine ever holds the key" picks a
+computation-grade scheme and a dealer-less DKG. A deployment that needs
+standard output above all picks whichever grade fits, and documents the
+choice. The [security model](/docs/security-model/) spells out both,
+along with the threats the framework does *not* claim to solve.
+
+## Four deployment modes
+
+The same foundations compose into four deployment shapes, which is why
+Confium does not look like one product.
+
+**Mode 1 — peer-to-peer threshold cryptography.** Parties run the
+protocol directly: distributed custody, multi-party computation,
+consensus signing, board-level approval flows. The coordinator is a
+trusted *availability* party, not a trusted *secrecy* party — it can
+deny service but cannot sign.
+
+**Mode 2 — PKI/TLS drop-in.** Existing consumers keep working because
+Confium appears where they already look for keys: a PKCS#11 server
+speaking the v3.0 function surface (with the v3.2 ML-DSA, ML-KEM and
+SLH-DSA mechanisms), an OpenSSL 3.0 provider, a JCE provider, and a
+TLS 1.3 signer whose handshake carries the hybrid and pure ML-KEM
+named groups. The application is not modified; the key behind the
+standard API becomes a quorum.
+
+**Mode 3 — sovereign PKI.** Institutions run their own CA-like
+infrastructure with custom certificate formats, delegation rules and
+multi-stakeholder governance, anchoring every issuance in a log they
+operate, witnessed from outside their own domain.
+
+**Mode 4 — keyless signing.** OIDC identity replaces long-lived keys:
+a per-ceremony DKG produces an ephemeral quorum bound to the identity
+that requested the signature, and the resulting short-lived certificate
+is anchored in a transparency log. GitHub Actions, Google, GitLab,
+Okta, Azure AD and custom issuers are supported.
+
+## The artifacts
+
+Confium is deliberately boring about what it emits. There is no
+Confium-specific signature format that a third party must be taught to
+verify.
+
+- **Standard signatures and ciphertexts.** Threshold output is checked
+  against unmodified FIPS 203/204/205 verifiers, and against the
+  ordinary Ed25519, ECDSA-P256 and RSA verifiers for classical
+  schemes. Verification costs the same as single-key verification,
+  because the artifact *is* the single-key artifact.
+- **Composite signatures.** One value carrying several `(algorithm,
+  signature)` components over the same message, verified fail-closed:
+  every component must verify, and a missing verifier for a required
+  algorithm is a hard failure, never a soft-accept on the subset the
+  verifier happens to understand. This is the migration vehicle
+  between classical and post-quantum.
+- **Certificates and structures.** X.509, CMS, COSE/CBOR, XMLDSig and
+  RFC 9980 OpenPGP version-6 keys, so artifacts land where existing
+  validation paths already look.
+- **Log entries, checkpoints and evidence records.** Every signing
+  event can become a leaf in an RFC 6962 Merkle tree; tree heads are
+  published as signed checkpoints, anchored to Bitcoin through
+  OpenTimestamps, and archived as RFC 4998 evidence records that can be
+  renewed as hash algorithms age.
+- **Verdicts.** The SIGNATIF layer turns the above into a graduated
+  accept or reject with the coverage report that justifies it.
+
+## Verification you can check yourself
+
+"Standard-verifiable" is a claim anyone can test, and the site treats
+it as a gate rather than a slogan. The conformance surface as it stands
+today:
+
+- **177 official NIST ACVP vectors** replayed in CI — ML-DSA (39),
+  ML-KEM (18), and all twelve FIPS 205 SLH-DSA parameter sets (120).
+- **A 32-case cross-language corpus** replayed in Rust, Python, Ruby,
+  Node.js and browser WASM, covering CMP20-ECDSA over P-256, P-384,
+  P-521, brainpoolP512r1 and secp256k1 plus threshold ML-DSA-44/65/87.
+- **A 13-scheme threshold PQC evaluation matrix** (`confium-it --test
+  mpts_pqc_evaluation`) that runs every shipped threshold scheme
+  end-to-end, records online rounds, artifact size and latency, and
+  checks each output against an unmodified reference verifier. The
+  resulting [cost table](/docs/benchmarks/) is published — a round
+  count and an artifact size per scheme, not an adjective.
+- **A shipped-artifact audit** that installs the published crates.io,
+  npm and RubyGems packages after a release and weekly, and replays the
+  corpus against what users actually get.
+- **Binding-surface parity**, with generated `.pyi`, `.d.ts` and `.rbs`
+  inventories enforced in CI so one binding cannot quietly fall behind
+  another.
+
+For deployments that need more than a boolean, the verification
+pipeline in `confium-signatif` takes an artifact, a trust-anchor
+bundle, a trust graph and a policy, and returns a verdict plus a
+coverage report: payload integrity, per-block signature validity, a
+valid delegation path from an anchor root (with scopes narrowing
+monotonically along it), revocation inputs and optional transparency
+inputs. The same pipeline is reachable from Rust, Python, Ruby, Node,
+browsers and `confium-verify-server`.
+
+## How a threshold ceremony actually runs
+
+Key generation, coordination and verification are three separate
+concerns, and Confium keeps them separate.
+
+Key generation is either a dealer protocol or a **dealer-less DKG**.
+Where no party should ever hold the whole key, the post-quantum schemes
+provide one: Module-LWE Feldman VSS for ML-DSA (commit, reveal, deal,
+verify per share, with an identifiable complaint on equivocation),
+joint-entropy DKG for SLH-DSA, contribution-combined seed for ML-KEM,
+and a two-round DKG alongside dealer sharing for the FROST crates.
+
+Coordination is `confium-coordinator`, which runs **asynchronous
+sessions**: parties submit commitments and shares at their own pace,
+the session state machine tracks progress, and the combine runs once
+the threshold is met — ceremonies can complete across hours or days,
+which is what makes a quorum of humans in different time zones
+practical. One signer submitting twice never counts twice toward a
+threshold; identities are load-bearing from the coordinator down to the
+binding-level session objects. `confium-signerd` is the daemon signers
+run, `confium-operator` runs ceremonies on Kubernetes, and
+`confium-net-noise` wraps the transport in Noise_XX so every round
+message is encrypted and authenticated per session. Where
+harvest-now-decrypt-later matters, the handshake runs over `hybrid://`
+with a selectable CFRG combiner.
+
+Verification is ordinary crypto. Nothing in the verifier needs to know
+a threshold was involved.
+
+## The engine, the plugins, the backends
+
+Underneath the products sits a deliberately small engine.
+`confium-core` loads plugins, negotiates per-interface versions, and
+routes calls. A plugin is a `cdylib` exporting a small bootstrap
+surface — the `cfmp_*` contract: interface version, one-time
+initialize and finalize, interface enumeration, optional metadata and
+optional dependency declaration. Eight interface types are shipped
+(`hash`, `aead`, `rng`, `kdf`, `symmetric`, `kem`, `signature`,
+`keyfmt`), all eight implemented by the Botan plugin for Botan 3.14,
+and adding an interface type means writing a module that registers
+itself at link time — not editing existing code. Plugins can be
+sandboxed in WASM (wasmtime, with a capability model) or out of process.
+
+Keys and shares live in **stores**: memory, filesystem, PKCS#11 tokens,
+TPM 2.0 sealed storage (tested in CI against `swtpm`), OpenPGP cards
+over PC/SC, and cloud KMS. The PKCS#11 and TPM paths are exercised
+against SoftHSM2 and `swtpm` in CI rather than described aspirationally.
+
+The layered workspace is enforced, not aspirational: 86 crates across
+13 pillars, dependencies pointing downward only, unsafe code forbidden
+outright on 65 crates and denied at the crate root with narrow,
+audited allowances at the FFI boundary on the 15 that need it.
+
+## The ecosystem
+
+One repository holds the Rust workspace; sibling repositories hold the
+rest, and the site's [ecosystem map](/ecosystem/) and
+[crate catalogue](/ecosystem/crates/) are generated from it rather than
+hand-maintained.
+
+- **`confium/confium`** — the engine, products, services, adapters and
+  the single user-facing `confium` package.
+- **`confium/confium-ruby`** — the Ruby gem: a pure-Rust native
+  extension (`rb_sys` + `magnus`, no C dependencies), with prebuilt
+  platform gems for seven platforms so `gem install` needs no Rust
+  toolchain there.
+- **`confium/confium-ts`** — the TypeScript side of the single npm
+  package: the JS facades, TypeScript types, size budgets and the WASM
+  conformance gates.
+- **`confium/confium-plugin-botan`** — the Botan 3.14 provider plugin,
+  the reference implementation of all eight interfaces.
+- **`confium/specs`** — the normative specifications, published under
+  [/specs/](/specs/).
+- **`confium/homebrew-confium`** and the Terraform modules — install and
+  provision paths.
+
+## What exists today
+
+As of the 2026-12-28 data refresh: the engine workspace is at **0.10.23**,
+with 86 crates and 69 modules re-exported through the one user-facing
+`confium` package; the Python and Ruby packages are both at **0.10.21.0**
+on PyPI and RubyGems. Install paths that exist right now:
+
+| Surface | Install |
+| --- | --- |
+| Rust | `cargo add confium` |
+| CLI | `cargo install confium-cli`, `brew install confium/tap/confium`, or `nix profile install github:confium/confium#confium` |
+| Python | `pip install confium` (prebuilt wheels, CPython 3.9+, Linux/macOS/Windows) |
+| Ruby | `gem install confium` |
+| Node.js and browser | `npm install @confium/confium` |
+| Go | `go get github.com/confium/confium-go` |
+| Containers | `docker pull confium/signer:latest` |
+
+## Getting started
+
+The shortest path to a verified artifact is the CLI, which uses
+security profiles so the quorum algorithm is a flag rather than a
+code change:
 
 ```sh
 cargo install confium-cli
@@ -48,6 +306,12 @@ confium threshold keygen --profile pqc-128 --threshold 2 --parties 3 --out share
 confium threshold profile-sign --profile pqc-128 --shares shares.json --message 68656c6c6f
 ```
 
+Profiles select the scheme: `classical-128/192/256` map to CMP20 over
+P-256/P-384/P-521, `classical-bsi-256` to brainpoolP512r1,
+`classical-secp256k1` to secp256k1, and `pqc-128/192/256` to threshold
+ML-DSA-44/65/87. Verification takes the ordinary public key and
+signature, so it can be handed to any FIPS 204 verifier.
+
 Or install a binding:
 
 ```sh
@@ -55,6 +319,51 @@ pip install confium
 gem install confium
 npm install @confium/confium
 ```
+
+For a full stack rather than a library call, the repository ships a
+Compose deployment — coordinator, three hot signers of five, a
+transparency log and a witness — plus a Helm chart and Grafana
+dashboards; see [Deployment](/docs/deployment/).
+
+What it costs at ceremony time, on the numbers the site publishes:
+FROST-P256 signing shares take roughly 5 ms per signer on one core,
+share verification about 2 ms, aggregation about 1 ms per share; a
+3-of-5 session is about 30 ms same-region over QUIC and about 150 ms
+cross-region, a coordinator handles on the order of a thousand
+sessions per second on commodity hardware, and a session moves about
+10 KB of protocol messages. The [benchmarks](/docs/benchmarks/) crate is
+the source of truth for anything stronger than that, and end-to-end
+latency is dominated by protocol rounds and by how long humans take to
+show up — not by the primitives.
+
+## Status and limits
+
+Confium is working infrastructure with real conformance gates, and it
+is not finished. The honest list:
+
+- **The post-quantum MPC layers are research-grade.** Their trust
+  assumptions are stated per crate in `SECURITY.md`: trusted offline
+  Beaver and daBit preprocessing, semi-honest online execution where
+  SPDZ MACs are not attached, and implementations that have not been
+  through an external cryptographic audit. Treat them as the most
+  advanced open-source implementation of these schemes, not as audited
+  production cryptography.
+- **An external security review has not happened.** It is the top item
+  on the engineering gap register, and it is owner-gated.
+- **The hosted public log is not deployed.** `confium-log-server` and
+  `confium-log-edge` are reference implementations anyone can run; the
+  `log.confium.org` endpoint does not resolve today.
+- **Constant-time properties are screened, not proven.** A
+  dudect-style harness runs weekly across nine checks; it is
+  statistical evidence, deliberately not a gate, because shared CI
+  runners are noisy.
+- **Full-MPC threshold ML-DSA and fully distributed SLH-DSA** remain
+  open research; today they are control-grade or TALUS/dealer-less
+  paths.
+- **Out-of-scope by design:** keys imported improperly, a quorum policy
+  that allows `T = 1`, a fully compromised endpoint at the moment of
+  use, and T quorum members who simply agree to sign something bad.
+  That last one is governance, and no amount of cryptography fixes it.
 
 ## Start here
 
