@@ -39,7 +39,7 @@
     "@fontsource/ibm-plex-mono": "5.2.7",
     "@fontsource/ibm-plex-sans": "5.2.8",
     "marked": "^18.4.1",
-    "newsmlg2": "^0.2.1",
+    "newsmlg2": "^0.3.1",
     "pagefind": "1.5.2",
     "vitest": "^2.1.9"
   },
