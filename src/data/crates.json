@@ -1,8 +1,8 @@
 {
-  "workspaceVersion": "0.10.22",
+  "workspaceVersion": "0.10.23",
   "package": {
     "name": "confium",
-    "version": "0.10.22",
+    "version": "0.10.23",
     "install": "cargo add confium",
     "description": "The single user-facing Rust package: every other published workspace crate is re-exported as one of its modules.",
     "modules": 69

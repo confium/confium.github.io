@@ -57,14 +57,14 @@ describe('emit-newsml acceptance', () => {
     expect(newsItems).toHaveLength(datedSlugs.length);
   });
 
-  it('matches every canonical URL to https://www.confium.org/blog/<date>-<slug> and a built dist page', () => {
+  it('matches every canonical URL to https://www.confium.org/blog/<date>-<slug>/ and a built dist page', () => {
     const indexXml = readFileSync(join(OUT_DIR, 'newsml.xml'), 'utf8');
     const canonicals = [...indexXml.matchAll(/<link\s+rel="irel:canonical"\s+href="([^"]+)"\s*\/>/g)].map(
       (m) => m[1],
     );
     expect(canonicals).toHaveLength(datedSlugs.length);
 
-    const expected = new Set(datedSlugs.map((slug) => `https://www.confium.org/blog/${slug}`));
+    const expected = new Set(datedSlugs.map((slug) => `https://www.confium.org/blog/${slug}/`));
     expect(new Set(canonicals)).toEqual(expected);
 
     for (const slug of datedSlugs) {
