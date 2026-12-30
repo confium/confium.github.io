@@ -62,7 +62,7 @@ The CLI talks to:
 - The **local plugin store** (filesystem under `~/.confium/plugins/`).
 - The **configuration store** (`~/.confium/config.toml`).
 - The **trusted-publisher list** (`~/.confium/trust.toml`).
-- The **plugin registry** (HTTPS to `registry.confium.org` — hosted endpoint not yet deployed; the static-site catalog source is `sites/registry/`).
+- The **plugin registry** (HTTPS to `www.confium.org/registry/`; the static-site catalog source is `confium/registry`).
 
 For daemon-mode operations (signing sessions, transparency log
 interaction), use the separate [`confiumd`](/docs/cli/daemon/) binary.
@@ -93,7 +93,7 @@ The CLI reads `~/.confium/config.toml`:
 
 ```toml
 [registry]
-url = "https://registry.confium.org"
+url = "https://www.confium.org/registry"
 cache_dir = "~/.confium/cache"
 
 [plugins]

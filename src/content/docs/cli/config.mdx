@@ -31,7 +31,7 @@ Reads a single configuration value.
 
 ```sh
 $ confium config get registry.url
-https://registry.confium.org
+https://www.confium.org/registry
 ```
 
 ### `config set`
@@ -58,18 +58,17 @@ Prints the entire configuration as TOML (or JSON with `--json`).
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `registry.url` | `https://registry.confium.org` | Plugin registry URL. |
+| `registry.url` | `https://www.confium.org/registry` | Plugin registry URL. |
 | `registry.cache_dir` | `~/.confium/cache` | Local cache for downloaded artifacts. |
 | `plugins.dir` | `~/.confium/plugins` | Installed plugin directory. |
 | `log.level` | `info` | Log level: `trace`, `debug`, `info`, `warn`, `error`. |
 | `log.file` | `~/.confium/confium.log` | Log file path. |
 
 > **Deployment status:** the plugin registry is live at
-> `https://www.confium.org/registry/`
-> (catalog source: `confium/registry`). The `registry.confium.org` custom domain
-> is pending DNS configuration (`CNAME registry confium.github.io`). The registry
-> is a static site with publisher-signed manifests — point `registry.url` at the
-> live URL or your own mirror.
+> `https://www.confium.org/registry/` (catalog source: `confium/registry`).
+> It is the default `registry.url`; the registry is a static site with
+> publisher-signed manifests — point `registry.url` at the live URL or your
+> own mirror.
 
 ## Examples
 

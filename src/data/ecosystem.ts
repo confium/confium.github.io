@@ -157,7 +157,7 @@ export const services: EcosystemService[] = [
   {
     name: 'Plugin registry',
     crate: 'confium-registry',
-    summary: 'Client for the static-site plugin catalog — publisher-signed manifests and trust roots (sites/registry).',
+    summary: 'Client for the static-site plugin catalog — publisher-signed manifests and trust roots (confium/registry).',
   },
   {
     name: 'Kubernetes operator',
