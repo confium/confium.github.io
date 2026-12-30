@@ -29,7 +29,7 @@ Flow: the coordinator opens a session for a quorum of signerd instances, drives 
 | `confium-log-edge` | Cloudflare Workers + D1 + Durable Objects variant. |
 | `confium-log-monitor` | Independent monitor detecting fork attempts, bad proofs and tree-size regression. |
 
-The hosted `log.confium.org` endpoint is **not yet deployed**; run the reference server yourself. See [transparency log mechanics](/docs/mechanics/transparency/) for the tree, proofs, OTS anchoring and witnesses.
+The hosted `log.confium.org` endpoint is **not yet deployed** (it awaits the owner DNS record and Cloudflare deployment of `crates/confium-log-edge`); run the reference server yourself. See [transparency log mechanics](/docs/mechanics/transparency/) for the tree, proofs, OTS anchoring and witnesses.
 
 ## Verification server
 
@@ -43,7 +43,7 @@ The registry is a static site (`sites/registry/`) with publisher-signed manifest
 2. The manifest and signature are published to the static catalog.
 3. Clients (`confium-registry`, the CLI) fetch the catalog and verify the manifest against the configured trust roots and publisher keys before installing.
 
-The hosted `registry.confium.org` endpoint is **not yet deployed** — the catalog source is in `sites/registry/`. See [Plugins](/plugins/) and the [CLI reference](/docs/cli/).
+The hosted `registry.confium.org` endpoint is **not yet deployed** — the registry is live at [https://www.confium.org/registry/](https://www.confium.org/registry/) (catalog source: `confium/registry`); the `registry.confium.org` custom domain is pending DNS configuration. See [Plugins](/plugins/) and the [CLI reference](/docs/cli/).
 
 ## Orchestration and deployment
 
