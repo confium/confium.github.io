@@ -8,5 +8,5 @@ weight: 15
 
 The registry client fetches and verifies plugin manifests against the
 published trust roots, then installs the plugin the CLI selects. The
-hosted `registry.confium.org` endpoint is **not yet deployed** — the
-catalog source lives in `sites/registry/`.
+registry is live at `www.confium.org/registry/` (catalog source:
+`confium/registry`).

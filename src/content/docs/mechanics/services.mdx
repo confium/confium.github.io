@@ -37,13 +37,13 @@ The hosted `log.confium.org` endpoint is **not yet deployed** (it awaits the own
 
 ## Plugin registry publishing
 
-The registry is a static site (`sites/registry/`) with publisher-signed manifests and a trust-root model:
+The registry is a static site (`confium/registry`) with publisher-signed manifests and a trust-root model:
 
 1. An author runs `confium-publish` to sign a plugin manifest with their publisher key.
 2. The manifest and signature are published to the static catalog.
 3. Clients (`confium-registry`, the CLI) fetch the catalog and verify the manifest against the configured trust roots and publisher keys before installing.
 
-The hosted `registry.confium.org` endpoint is **not yet deployed** — the registry is live at `https://www.confium.org/registry/` (catalog source: `confium/registry`); the `registry.confium.org` custom domain is pending DNS configuration. See [Plugins](/plugins/) and the [CLI reference](/docs/cli/).
+The hosted registry is live at `https://www.confium.org/registry/` (catalog source: `confium/registry`). See [Plugins](/plugins/) and the [CLI reference](/docs/cli/).
 
 ## Orchestration and deployment
 
