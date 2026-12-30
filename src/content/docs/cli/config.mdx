@@ -64,10 +64,12 @@ Prints the entire configuration as TOML (or JSON with `--json`).
 | `log.level` | `info` | Log level: `trace`, `debug`, `info`, `warn`, `error`. |
 | `log.file` | `~/.confium/confium.log` | Log file path. |
 
-> **Deployment status:** the hosted `registry.confium.org` endpoint is **not yet deployed**
-> (the hostname does not resolve). The registry is a static site with publisher-signed
-> manifests — its source is `sites/registry/` in the engine repo; point `registry.url`
-> at your own mirror.
+> **Deployment status:** the plugin registry is live at
+> [https://www.confium.org/registry/](https://www.confium.org/registry/)
+> (catalog source: `confium/registry`). The `registry.confium.org` custom domain
+> is pending DNS configuration (`CNAME registry confium.github.io`). The registry
+> is a static site with publisher-signed manifests — point `registry.url` at the
+> live URL or your own mirror.
 
 ## Examples
 

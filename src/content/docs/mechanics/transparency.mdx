@@ -50,7 +50,7 @@ Verifiers check proofs offline against the tree head they already trust. A monit
 | `confium-log-edge` | Pure-edge deployment: Cloudflare Workers + D1 + Durable Objects (`GlobalMerger`) + Workers KV read cache. |
 | `confium-log-monitor` | Independent monitor: detects fork attempts, bad proofs and tree-size regression. |
 
-> **Hosted endpoint status.** The hosted `log.confium.org` endpoint is **not yet deployed** — the crates above are the reference implementations and can be run by anyone. Run your own log server with `cargo install confium-log-server`, or the edge variant with `npx wrangler deploy` from `crates/confium-log-edge`.
+> **Hosted endpoint status.** The hosted `log.confium.org` endpoint is **not yet deployed** (it awaits the owner DNS record and Cloudflare deployment of `crates/confium-log-edge`) — the crates above are the reference implementations and can be run by anyone. Run your own log server with `cargo install confium-log-server`, or the edge variant with `npx wrangler deploy` from `crates/confium-log-edge`.
 
 ## How the pieces fit
 
