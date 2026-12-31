@@ -1,11 +1,11 @@
 {
-  "workspaceVersion": "0.10.33",
+  "workspaceVersion": "0.10.42",
   "package": {
     "name": "confium",
-    "version": "0.10.33",
+    "version": "0.10.42",
     "install": "cargo add confium",
     "description": "The single user-facing Rust package: every other published workspace crate is re-exported as one of its modules.",
-    "modules": 69
+    "modules": 70
   },
   "pillars": [
     {
@@ -404,6 +404,17 @@
       "feature": "pki",
       "docs": "https://docs.rs/confium-attributes",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-attributes"
+    },
+    {
+      "name": "confium-bp384",
+      "description": "brainpoolP384r1 (RFC 5639) prime-order elliptic curve for Confium",
+      "pillar": "crypto",
+      "status": "production",
+      "published": true,
+      "module": "bp384",
+      "feature": "threshold",
+      "docs": "https://docs.rs/confium-bp384",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-bp384"
     },
     {
       "name": "confium-bp512",
