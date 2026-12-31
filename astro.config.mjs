@@ -53,6 +53,10 @@ export default defineConfig({
       '/blog/2026-12-28-confium-v0-10-digest/#v0-10-14',
     '/blog/2026-12-24-v0-10-21-hardware-ct-verification':
       '/blog/2026-12-28-confium-v0-10-digest/#v0-10-14',
+    // The 2026-12-19 assurance post was retitled and its URL changed;
+    // the old URL redirects to the current page.
+    '/blog/2026-12-19-sota-2027-hardening':
+      '/blog/2026-12-19-confium-assurance-gates-and-2027-programme/',
   },
   compressHTML: true,
   integrations: [

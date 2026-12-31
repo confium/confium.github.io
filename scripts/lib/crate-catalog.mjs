@@ -107,6 +107,7 @@ export const CRATE_PILLAR = {
   'confium': 'products',
   'confium-attributes': 'crypto',
   'confium-api': 'engine',
+  'confium-bp384': 'crypto',
   'confium-bp512': 'crypto',
   'confium-cbom': 'pki',
   'confium-ceremony': 'ops',
