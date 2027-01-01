@@ -1,0 +1,207 @@
+---
+title: "Confium is generally available: the 2027 state-of-the-art threshold cryptography stack"
+description: "Confium engine v0.10.44 is generally available. The open-source threshold cryptography framework ships 87 crates, five language bindings, standard-verifiable FIPS 203/204/205 threshold outputs, dealer-less key generation, the live plugin registry, and the 2027 research frontier — with every engineering item on the SOTA-2027 gap register closed."
+date: 2027-01-01
+author: Confium Project
+tags: [announcement, release, general-availability, pq, threshold-cryptography]
+category: announcement
+---
+
+# Confium is generally available
+
+As 2027 opens, the Confium Project announces that **Confium is generally
+available**. The engine release line is **v0.10.44**, published on
+crates.io on 2027-01-01, with the Python, Ruby and npm packages, the
+Homebrew formulae, the CLI and signing daemon, RustDoc for every crate,
+and the live plugin registry at `https://www.confium.org/registry/`.
+
+Confium is an open-source framework for multi-stakeholder threshold
+cryptography — no single party holds a signing or decapsulation key; a
+configurable T-of-N quorum must participate, and the outputs verify
+under unmodified standard verifiers. It is sponsored by Mozilla MOSS
+and NLnet, maintained by Ribose, and released under BSD-2-Clause.
+
+## What is generally available
+
+| Surface | Version | Where |
+| --- | --- | --- |
+| Confium engine (`confium` Rust package, 87 workspace crates) | 0.10.44 | crates.io |
+| Python bindings (`confium`) | 0.10.21.0 | PyPI |
+| Ruby bindings (`confium`) | 0.10.21.0 | RubyGems |
+| Node.js and browser WASM (`@confium/confium`) | 0.10.44 | npm |
+| `confium` CLI and `confium-signerd` | 0.10.44 | Homebrew |
+| Plugin registry | live | `https://www.confium.org/registry/` |
+| RustDoc, specifications and documentation | 0.10.44 | www.confium.org |
+
+The engine ships 87 workspace crates in 13 pillars, with 70 modules
+re-exported through the single `confium` package. Every release is
+checked by the Shipped Artifact Audit, which installs the published
+crates, npm and RubyGems packages and replays the cross-language
+conformance corpus.
+
+## The state of the art
+
+- **Standard-verifiable threshold PQC** — TALUS one-round
+  ML-DSA-44/65/87, MPC-over-FO ML-KEM with SPDZ `GF(2^64)` MACs, all
+  twelve FIPS 205 SLH-DSA parameter sets (SHAKE and SHA2), threshold
+  MAYO, dealer-less Module-LWE Feldman VSS DKG, RFC 9980 composites,
+  and the CFRG `hybrid://` KEM combiners. Every threshold output is
+  checked against an unmodified standard verifier.
+- **Classical parity** — CMP20 over P-256/384/521/brainpoolP512r1/
+  secp256k1, FROST Ed25519/Ed448/P-256/secp256k1, Shoup RSA
+  2048/3072/4096, threshold ECDH, threshold BLS12-381, and the new
+  brainpoolP384r1 backend (`confium-bp384`) with the
+  ML-DSA-65 + ECDSA-brainpoolP384r1 composite pair.
+- **Published cost and trust grades** — 13 threshold schemes with
+  online rounds, artifact size, latency and trust grade in the
+  [cost table](/docs/benchmarks/) and on the
+  [Capabilities](/docs/capabilities/) page, so a scheme is chosen with
+  its numbers and its trust grade in hand.
+- **Verification gates in CI** — 177 official NIST ACVP vectors; a
+  cross-language conformance corpus replayed in Rust, Python, Ruby,
+  Node.js and browser WASM; an unsafe-code policy; CodeQL; `cargo
+  vet`; a 78% line-coverage gate; Kani proofs for parser bounds and
+  FIPS 204 decomposition; 12 fuzz targets; a weekly constant-time
+  timing harness; and a docs-freshness gate.
+- **Product surfaces** — the transparency-log stack (RFC 6962 Merkle
+  tree, OpenTimestamps anchoring, witness gossip and an independent
+  monitor), the SIGNATIF verification pipeline, keyless OIDC signing,
+  the PKCS#11 v3.2 server, OpenSSL 3.0 provider, JCE provider and
+  TLS 1.3 signer, the RNP/OpenPGP path (RNP 0.19, RFC 9980), the
+  Botan 3.14 plugin across all eight core interfaces, the Kubernetes
+  operator, and the Go cgo bridge.
+- **Language bindings** — Rust, Python, Ruby, Node.js, browser WASM
+  and Go.
+
+## What shipped since the December digest (v0.10.22–v0.10.44)
+
+Between 2026-12-24 and 2027-01-01 the engine shipped 23 releases
+(v0.10.22 through v0.10.44). The through-line was the research
+frontier moving from in-process prototypes to networked, actively
+secure protocols, alongside the brainpool composite pairs.
+
+### Full-MPC threshold PQC research line
+
+- **Full-MPC threshold ML-DSA** — a research prototype with
+  authenticated `Z_q` arithmetic MACs, SPDZ `GF(2^64)` lanes,
+  identifiable abort via degree-1 Shamir/RS MAC sharing, dealer-less
+  VSS key generation (`t = A*s1 + s2` with `Power2Round` and B2A),
+  full-MPC key derivation, and networked signing over the framework
+  session engine.
+- **OT preprocessing** — an authenticated OT stack (base OT, IKNP
+  extension with the ALSZ15 malicious-receiver consistency check, COT,
+  OT-generated triples and daBits), streaming two-party preprocessing
+  wired into the networked ML-DSA and SLH-DSA SPDZ paths, an n-party
+  authenticated OT preprocessor wired into networked ML-DSA rosters,
+  and a transport-driven per-party protocol carried over Noise_XX
+  (`noise://`).
+- **Distributed SLH-DSA** — SPDZ-authenticated SHAKE signing with the
+  top XMSS tree derived under SPDZ MPC and dealer-less DKG `PK.root`,
+  the distributed SHA2 parameter sets (all six `SLH-DSA-SHA2-*` sets)
+  with the SPDZ-SHA2-MPC session scheme, and a constant-time audit of
+  the distributed MPC layers.
+- **Session schemes over the framework round engine** —
+  `SPDZ-AND-2PC`, `OT-Preprocessing-2PC`, `SPDZ-KECCAK-MPC` and
+  `SPDZ-SHA2-MPC`.
+- **Evaluation** — NIST MPTS cost-matrix rows for the networked
+  full-MPC ML-DSA and top-XMSS sessions, and the distributed SLH-DSA
+  feasibility report.
+
+These MPC layers remain **research-grade**. Their exact assumptions
+are documented in each crate's `SECURITY.md` and in the trust grades
+on the [Capabilities](/docs/capabilities/) page; no external
+cryptographic audit has taken place yet.
+
+### Classical and composite schemes
+
+- **`confium-bp384`** — the brainpoolP384r1 backend (RFC 5639, SHA-384
+  ECDSA) and the `id-MLDSA65-ECDSA-brainpoolP384r1` composite pair
+  (OpenPGP draft ID 43).
+- An interop-only `id-MLDSA87-ECDSA-brainpoolP512r1` pair.
+
+### Platform
+
+- An OpenHarmony `aarch64-unknown-linux-ohos` cross-compile CI lane.
+- The plugin registry live at `https://www.confium.org/registry/`
+  from the `confium/registry` repository, with a hosted-services
+  deployment runbook.
+- Documentation around the single `confium` package: a five-minute
+  threshold ML-DSA quickstart for Rust, Python, Node and Ruby, the CLI
+  ceremony path, and the post-quantum threshold comparison page.
+
+## The SOTA-2027 gap register
+
+At v0.10.13, in December 2026, the workspace was audited against a
+SOTA-2027 bar and a gap register was filed
+([confium/confium#516](https://github.com/confium/confium/issues/516)).
+The audit's finding was blunt: the breadth and standard-verifiable
+post-quantum output coverage were ahead of anything else open source,
+but the stack was not yet SOTA in assurance.
+
+Since then every engineering item on the register has been closed:
+an unsafe-code policy, CodeQL, `cargo vet`, the coverage gate, the
+docs-freshness gate, constant-time PQC with a timing harness, Kani
+proofs, fuzzing, hardware-backed stores, the Round 3 on-ramp
+verify-only backends, the live plugin registry, and the research line
+described above. The crate-surface question was decided as well
+(#543, #632): the single `confium` façade package plus the internal
+crates is kept, with binaries per service.
+
+Three items remain open, and all three are owner-gated:
+
+- **External security review**
+  ([#517](https://github.com/confium/confium/issues/517)) —
+  commissioning is in preparation; no external cryptographic audit of
+  the threshold PQC suite has taken place yet.
+- **NIST MPTC Threshold Call and MPTS submission**
+  ([#414](https://github.com/confium/confium/issues/414)) — the
+  threshold PQC suite for the NIST call and evaluation programme.
+- **Hosted `log.confium.org` endpoint**
+  ([#746](https://github.com/confium/confium/issues/746)) — awaits
+  the owner DNS record and Cloudflare deployment of
+  `confium-log-edge`; `confium-log-server` and `confium-log-edge` are
+  runnable reference implementations today.
+
+This is the honest boundary of the GA announcement: the engineering
+gates and the gap register are closed, the product is released and
+tested on every channel, and the assurance step that remains is an
+external review. We make no "quantum-proof" or "FIPS validated"
+claim: standard-verifiable means an unmodified standard verifier
+accepts the output, and each scheme's trust grade is published with
+its cost.
+
+## What "generally available" means
+
+- Every surface in the availability table is released, versioned, and
+  built from tagged source.
+- Each scheme publishes its trust grade — dealer, control,
+  computation or research — on the [Capabilities](/docs/capabilities/)
+  page and in the [cost table](/docs/benchmarks/). A deployment
+  chooses by threat model; research-grade layers keep the research
+  label until an external review completes.
+- Compatibility follows SemVer for the unified workspace version, with
+  per-crate changelogs and the facade migration notes in the docs.
+
+## Get started
+
+```sh
+cargo add confium
+pip install confium
+gem install confium
+npm install @confium/confium
+brew install confium/confium/confium
+```
+
+## Where to start
+
+- [Getting started](/docs/getting-started/)
+- [Install](/docs/install/)
+- [Capabilities and verification matrix](/docs/capabilities/)
+- [Benchmarks and cost table](/docs/benchmarks/)
+- [Security model](/docs/security-model/)
+- [Comparison](/docs/comparison/)
+- [Ecosystem map](/ecosystem/) and [crate catalogue](/ecosystem/crates/)
+- [December 2026 release digest](/blog/2026-12-28-confium-v0-10-digest/)
+- [Confium in 2027: assurance gates and the programme](/blog/2026-12-19-confium-assurance-gates-and-2027-programme/)
+- [SOTA-2027 gap register](https://github.com/confium/confium/issues/516)
+- [Source](https://github.com/confium/confium)
