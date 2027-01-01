@@ -202,11 +202,18 @@ a share, use `confium-tc` to re-share.
 
 - **RFC 3161**: Time-Stamp Protocol
 - **RFC 4998**: Evidence Record Syntax (long-term archival)
+- **RFC 5639**: Elliptic Curve Cryptography (ECC) Brainpool curves
 - **RFC 5652**: Cryptographic Message Syntax (CMS)
-- **RFC 6962**: Certificate Transparency (Merkle transparency log)
+- **RFC 6962 / RFC 9162**: Certificate Transparency (Merkle transparency log)
+- **RFC 7748**: Elliptic curves for security (X25519, X448)
 - **RFC 8017**: PKCS#1 (RSA)
-- **FIPS 204**: ML-DSA (Module-Lattice-Based Digital Signature
-  Algorithm)
+- **RFC 8032**: EdDSA (Ed25519, Ed448)
+- **RFC 9380**: Hashing to Elliptic Curves
+- **RFC 9580**: OpenPGP (v6 keys)
+- **RFC 9980**: Post-Quantum Cryptography (PQ) in OpenPGP
+- **FIPS 203**: ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism)
+- **FIPS 204**: ML-DSA (Module-Lattice-Based Digital Signature Algorithm)
+- **FIPS 205**: SLH-DSA (Stateless Hash-Based Digital Signature Algorithm)
 
 ### Which standards does Confium integrate with?
 
@@ -219,12 +226,28 @@ a share, use `confium-tc` to re-share.
 
 ### What post-quantum algorithms does Confium support?
 
-- **ML-DSA-65** (FIPS 204): via composite signatures + caller-
-  supplied verifier callback today; native support when a
-  suitable pure-Rust verifier crate is published.
-- **ML-KEM** (FIPS 203, formerly Kyber): threshold KEM research
-  in `confium-tc-ml-kem`.
-- **SLH-DSA** (FIPS 205, formerly SPHINCS+): in development.
+- **ML-DSA-44/65/87** (FIPS 204): threshold signing — TALUS
+  one-round online signing and dealer-less DKG — with outputs that
+  verify under unmodified FIPS 204 verifiers.
+- **ML-KEM-512/768/1024** (FIPS 203): threshold decapsulation —
+  control-grade dealer sharing and full computation-grade
+  MPC-over-FO decapsulation with SPDZ MACs.
+- **SLH-DSA** (FIPS 205, formerly SPHINCS+): all twelve SHAKE and
+  SHA2 parameter sets, with control-grade dealer sharing,
+  joint-entropy DKG, and a computation-grade Boolean-MPC
+  threshold-PRF signing path (`mpc_prf`).
+- **Composites and hybrids**: RFC 9980 composite signatures
+  (`ML-DSA-65+Ed25519`, `ML-DSA-87+Ed448`, `ML-DSA-65+ECDSA-P384`,
+  `ML-DSA-87+ECDSA-P521` and the SLH-DSA variants), the brainpool
+  composite pairs (`id-MLDSA65-ECDSA-brainpoolP384r1`,
+  `id-MLDSA87-ECDSA-brainpoolP512r1`), and CFRG `hybrid://` KEM
+  combiners.
+- **Verify-only NIST on-ramp candidates**: FAEST, HAWK, MAYO, MQOM,
+  QR-UOV, SNOVA, SQIsign, UOV and FN-DSA.
+
+See [Capabilities](/docs/capabilities/) for the full matrix, trust
+grades and cost table. Research-grade MPC layers keep their research
+label until an external security review completes.
 
 ## Comparison
 
@@ -262,8 +285,10 @@ own APIs. See [comparison](/docs/comparison/).
   Verification is the same as single-key; signing has ~5× overhead.
 - **Cannot operate without the coordinator.** The coordinator is
   required for orchestrating sessions. Make it redundant for HA.
-- **Cannot retroactively threshold existing keys.** You need a
-  key ceremony to split a new key; existing keys must be re-issued.
+- **Cannot threshold an existing key without a ceremony.** Existing
+  key material can be split with a dealer ceremony without changing
+  the public key (the original key must then be destroyed); new
+  threshold keys are generated dealer-less by DKG.
 
 ### When shouldn't I use Confium?
 
