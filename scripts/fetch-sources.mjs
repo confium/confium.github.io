@@ -24,7 +24,7 @@ import { existsSync, readFileSync, mkdirSync, readdirSync, writeFileSync, rmSync
 import { relative, resolve as resolvePath } from 'node:path';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 
 import { convertSpec, serializeSpec } from './lib/specs-converter.mjs';
 import { rewriteDocText } from './lib/doc-links.mjs';
@@ -68,8 +68,8 @@ function sparseClone(repo, ref, targetDir, sparsePaths, { noCone = false } = {})
     }
     console.log(`[fetch-sources] refreshing ${targetDir} to ${ref}`);
     try {
-      execSync(`git fetch --quiet origin ${ref}`, { cwd: targetDir });
-      execSync('git checkout --quiet FETCH_HEAD', { cwd: targetDir });
+      execFileSync('git', ['fetch', '--quiet', 'origin', ref], { cwd: targetDir });
+      execFileSync('git', ['checkout', '--quiet', 'FETCH_HEAD'], { cwd: targetDir });
     } catch (err) {
       console.warn(
         `[fetch-sources] WARNING: refresh failed for ${targetDir} — ${err.message}`,
@@ -79,15 +79,31 @@ function sparseClone(repo, ref, targetDir, sparsePaths, { noCone = false } = {})
   }
   console.log(`[fetch-sources] cloning ${repo}@${ref} → ${targetDir}`);
   try {
-    execSync(
-      `git clone --depth 1 --filter=blob:none --sparse --branch ${ref} ${repo} ${targetDir}`,
+    execFileSync(
+      'git',
+      [
+        'clone',
+        '--depth',
+        '1',
+        '--filter=blob:none',
+        '--sparse',
+        '--branch',
+        ref,
+        repo,
+        targetDir,
+      ],
       { stdio: 'inherit', cwd: VENDOR },
     );
-    const patterns = sparsePaths.map((p) => `'${p.replace(/'/g, "'\\''")}'`).join(' ');
-    execSync(`git sparse-checkout set ${noCone ? '--no-cone ' : ''}${patterns}`, {
-      stdio: 'inherit',
-      cwd: targetDir,
-    });
+    execFileSync(
+      'git',
+      [
+        'sparse-checkout',
+        'set',
+        ...(noCone ? ['--no-cone'] : []),
+        ...sparsePaths,
+      ],
+      { stdio: 'inherit', cwd: targetDir },
+    );
   } catch (err) {
     console.warn(
       `[fetch-sources] WARNING: failed to clone ${repo}@${ref} — ${err.message}`,
