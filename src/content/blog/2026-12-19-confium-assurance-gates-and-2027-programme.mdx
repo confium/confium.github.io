@@ -56,10 +56,10 @@ That framing matters for reading the rest of this article. A claim in a README i
 The standing gates are the acceptance rule for the work in 2027: a change is done when its check runs in CI, fails the build when violated, and its number is published. The open work items are tracked in the [gap register](https://github.com/confium/confium/issues/516).
 
 - **External security review** — an external review of the threshold PQC suite, and the NIST MPTC submission, are owner-gated. No external cryptographic audit has taken place yet.
-- **Full-MPC threshold ML-DSA and fully distributed SLH-DSA** — both remain research; today's shipped paths are control-grade or TALUS/dealer-less.
+- **Full-MPC threshold ML-DSA and fully distributed SLH-DSA** — both remain research-grade; the v0.10.22–v0.10.44 releases moved them to networked, actively secure prototypes with OT preprocessing and SPDZ session schemes (see the [general availability announcement](/blog/2027-01-01-confium-general-availability/)).
 - **Hosted `log.confium.org`** — the public log endpoint is DNS owner-gated, and the endpoint does not resolve at this date; `confium-log-server` and `confium-log-edge` are reference implementations anyone can run today.
 - **State-machine formal modelling** — the Kani harnesses cover parser bounds; protocol state machines are not yet modelled.
-- **Crate-surface collapse** — reducing the public crate surface remains open.
+- **Crate-surface collapse** — decided (#543, #632): the single `confium` façade package and the internal crates are kept, with binaries per service.
 
 ## What the gates do not cover
 
