@@ -1,11 +1,11 @@
 {
-  "workspaceVersion": "0.10.46",
+  "workspaceVersion": "0.10.47",
   "package": {
     "name": "confium",
-    "version": "0.10.46",
+    "version": "0.10.47",
     "install": "cargo add confium",
     "description": "The single user-facing Rust package: every other published workspace crate is re-exported as one of its modules.",
-    "modules": 70
+    "modules": 71
   },
   "pillars": [
     {
@@ -327,6 +327,17 @@
       "feature": "threshold",
       "docs": "https://docs.rs/confium-tc-gg18",
       "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-gg18"
+    },
+    {
+      "name": "confium-tc-hqc",
+      "description": "Threshold HQC (FIPS 207) — dealer sharing of the key-generation seed and T-of-N controlled decapsulation for HQC-128/192/256",
+      "pillar": "threshold",
+      "status": "research",
+      "published": true,
+      "module": "tc_hqc",
+      "feature": "threshold",
+      "docs": "https://docs.rs/confium-tc-hqc",
+      "source": "https://github.com/confium/confium/tree/main/crates/confium-tc-hqc"
     },
     {
       "name": "confium-tc-keys",
